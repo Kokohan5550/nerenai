@@ -1094,6 +1094,197 @@
     font-size: 12.5px;
   }
 
+
+  /* =========================================================
+     キャラメイクタブ用スタイル（既存と同じ青色 --navy と薄い水色 --selected-bg で統一）
+     ========================================================= */
+  .cm-intro {
+    margin-bottom: 16px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  .cm-step {
+    margin-bottom: 22px;
+  }
+
+  .cm-step-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--navy);
+    border-left: 4px solid var(--navy);
+    padding-left: 8px;
+    margin-bottom: 8px;
+  }
+
+  .cm-body {
+    padding-left: 14px;
+    line-height: 1.75;
+  }
+
+  table.cm-table {
+    border-collapse: collapse;
+    margin: 10px 0 12px;
+    background: #fff;
+  }
+
+  table.cm-table th,
+  table.cm-table td {
+    border: 1px solid #000;
+    padding: 5px 10px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 13px;
+  }
+
+  table.cm-table th {
+    background: var(--navy);
+    color: #fff;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+
+  table.cm-table td.cm-job-col {
+    min-width: 130px;
+  }
+
+  table.cm-table td.cm-num-col {
+    min-width: 58px;
+  }
+
+  .cm-kh-example-wrap {
+    overflow-x: auto;
+    margin: 10px 0 14px;
+  }
+
+  table.cm-kh-table {
+    border-collapse: collapse;
+    background: #fff;
+  }
+
+  table.cm-kh-table th,
+  table.cm-kh-table td {
+    border: 1px solid #000;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 12.5px;
+  }
+
+  table.cm-kh-table th {
+    background: var(--navy);
+    color: #fff;
+    font-weight: bold;
+    padding: 6px 8px;
+    line-height: 1.3;
+  }
+
+  table.cm-kh-table th.cm-kh-note-th {
+    background: transparent !important;
+    border: none !important;
+  }
+
+  table.cm-kh-table td.cm-kh-cat {
+    width: 112px;
+    font-weight: bold;
+    padding: 4px 6px;
+    border-left: 2px solid #000;
+    border-right: 1px solid #000;
+  }
+
+  table.cm-kh-table td.cm-kh-item {
+    width: 82px;
+    height: 29px;
+    padding: 2px 3px;
+    white-space: nowrap;
+  }
+
+  table.cm-kh-table td.cm-kh-item.hl {
+    background: var(--selected-bg);
+    font-weight: bold;
+  }
+
+  table.cm-kh-table td.cm-kh-dice {
+    width: 68px;
+    font-size: 16px;
+    font-weight: bold;
+    border-right: 2px solid #000;
+  }
+
+  table.cm-kh-table tbody tr:last-child td.cm-kh-item {
+    border-bottom: 2px solid #000;
+  }
+
+  table.cm-kh-table tbody tr:last-child td.cm-kh-cat,
+  table.cm-kh-table tbody tr:last-child td.cm-kh-dice {
+    border-bottom: 2px solid #000;
+  }
+
+  table.cm-kh-table td.cm-kh-note {
+    border: none !important;
+    text-align: left;
+    vertical-align: middle;
+    padding: 0 0 0 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: nowrap;
+    background: transparent;
+  }
+
+  table.cm-kh-table tr.cm-block-top td:not(.cm-kh-note) {
+    border-top: 2px solid #000;
+  }
+
+  table.cm-kh-table tr.cm-block-top td.cm-kh-cat,
+  table.cm-kh-table tr.cm-block-top td.cm-kh-dice {
+    border-bottom: 2px solid #000;
+  }
+
+  table.cm-kh-table tr.cm-block-bottom td:not(.cm-kh-note) {
+    border-bottom: 2px solid #000;
+  }
+
+  .cm-qa-box {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #f0f4f8;
+    border-left: 3px solid var(--navy);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 680px) {
+    .cm-body {
+      padding-left: 6px;
+    }
+    table.cm-table th,
+    table.cm-table td {
+      padding: 4px 5px;
+      font-size: 11.5px;
+    }
+    table.cm-table td.cm-job-col {
+      min-width: auto;
+    }
+    table.cm-table td.cm-num-col {
+      min-width: auto;
+    }
+    table.cm-kh-table td.cm-kh-cat {
+      width: 68px;
+      font-size: 10.5px;
+    }
+    table.cm-kh-table td.cm-kh-item {
+      width: 56px;
+      font-size: 10px;
+      height: 27px;
+    }
+    table.cm-kh-table td.cm-kh-dice {
+      width: 42px;
+      font-size: 14px;
+    }
+    table.cm-kh-table td.cm-kh-note {
+      padding-left: 8px;
+      font-size: 11px;
+    }
+  }
+
   /* Floating Bottom Bar */
   .floating-bar {
     position: fixed;
@@ -1155,6 +1346,7 @@
   <div class="sheet-tabs-bar">
     <div class="sheet-tabs">
       <button class="sheet-tab active" data-tab="sheet">キャラシ</button>
+      <button class="sheet-tab" data-tab="charmake">キャラメイク</button>
       <button class="sheet-tab" data-tab="skills">ジョブスキル一覧</button>
       <button class="sheet-tab" data-tab="conditions">発動条件とは？</button>
       <button class="sheet-tab" data-tab="terms">用語説明</button>
@@ -1168,7 +1360,7 @@
 <div class="sheet-container">
   <!-- 1. キャラシタブ -->
   <div id="tab-sheet" class="tab-panel active">
-    <div class="sheet-title">ネバー・レイト・ナイターズ　キャラクターシート</div>
+    <div class="sheet-title">ネバー・レイト・ナイターズ キャラクターシート</div>
 
     <!-- 上部プロフィールテーブル -->
     <div class="profile-row-wrap">
@@ -1339,6 +1531,243 @@
     </div>
   </div>
 
+
+  <!-- キャラメイクタブ -->
+  <div id="tab-charmake" class="tab-panel">
+    <div class="sheet-title">キャラクターメイク</div>
+
+    <div class="cm-intro">
+      このシステムでは6面ダイスを使用し、例えば1D6のことを1Dと省略して述べることに留意
+    </div>
+
+    <!-- ①ジョブを決定する -->
+    <div class="cm-step">
+      <div class="cm-step-title">①ジョブを決定する</div>
+      <div class="cm-body">
+        エンジニア／オペレーター／サポーター／サイエンティストの中から1つを選択。<br>
+        （※ジョブは他PLと重複しないほうが良い）<br>
+        以下の表に従って、バイタルと予算を設定する。
+
+        <div style="overflow-x:auto;">
+          <table class="cm-table">
+            <thead>
+              <tr>
+                <th rowspan="2" class="cm-job-col">ジョブ</th>
+                <th colspan="2">PL3人の場合</th>
+                <th colspan="2">PL4人の場合</th>
+                <th colspan="2">PL5人の場合</th>
+              </tr>
+              <tr>
+                <th class="cm-num-col">バイタル</th>
+                <th class="cm-num-col">予算</th>
+                <th class="cm-num-col">バイタル</th>
+                <th class="cm-num-col">予算</th>
+                <th class="cm-num-col">バイタル</th>
+                <th class="cm-num-col">予算</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>エンジニア</td>
+                <td>8</td>
+                <td>3</td>
+                <td>7</td>
+                <td>1</td>
+                <td>4</td>
+                <td>1</td>
+              </tr>
+              <tr>
+                <td>サポーター</td>
+                <td>7</td>
+                <td>4</td>
+                <td>6</td>
+                <td>2</td>
+                <td>3</td>
+                <td>2</td>
+              </tr>
+              <tr>
+                <td>オペレーター</td>
+                <td>6</td>
+                <td>5</td>
+                <td>5</td>
+                <td>3</td>
+                <td>2</td>
+                <td>3</td>
+              </tr>
+              <tr>
+                <td>サイエンティスト</td>
+                <td>5</td>
+                <td>6</td>
+                <td>4</td>
+                <td>4</td>
+                <td>1</td>
+                <td>4</td>
+              </tr>
+              <tr>
+                <td>マネージャー</td>
+                <td>―</td>
+                <td>―</td>
+                <td>―</td>
+                <td>―</td>
+                <td>3</td>
+                <td>5</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ②ノウハウを決定する -->
+    <div class="cm-step">
+      <div class="cm-step-title">②ノウハウを決定する</div>
+      <div class="cm-body">
+        テクニック／ブレイン／コミュニケートから合計6個のノウハウを取得。
+
+        <div class="cm-kh-example-wrap">
+          <table class="cm-kh-table">
+            <thead>
+              <tr>
+                <th style="border-left:2px solid #000; border-top:2px solid #000;">ノウハウ区分</th>
+                <th colspan="4" style="border-top:2px solid #000;">ノウハウ</th>
+                <th style="border-right:2px solid #000; border-top:2px solid #000;">判定<br>ダイス数</th>
+                <th class="cm-kh-note-th"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- テクニック -->
+              <tr class="cm-block-top">
+                <td class="cm-kh-cat" rowspan="3">テクニック</td>
+                <td class="cm-kh-item">頑固</td>
+                <td class="cm-kh-item">筋肉</td>
+                <td class="cm-kh-item hl">デザイン</td>
+                <td class="cm-kh-item">分解</td>
+                <td class="cm-kh-dice" rowspan="3">4</td>
+                <td class="cm-kh-note" rowspan="3">→テクニックでダイス判定するとき、<br> 4Dでロールする</td>
+              </tr>
+              <tr>
+                <td class="cm-kh-item hl">ムードメーカー</td>
+                <td class="cm-kh-item">器用</td>
+                <td class="cm-kh-item">重機</td>
+                <td class="cm-kh-item">乗り物</td>
+              </tr>
+              <tr class="cm-block-bottom">
+                <td class="cm-kh-item">照れ屋</td>
+                <td class="cm-kh-item">手際</td>
+                <td class="cm-kh-item">爆弾</td>
+                <td class="cm-kh-item hl">道具</td>
+              </tr>
+
+              <!-- ブレイン -->
+              <tr class="cm-block-top">
+                <td class="cm-kh-cat" rowspan="3">ブレイン</td>
+                <td class="cm-kh-item">クール</td>
+                <td class="cm-kh-item">ガジェット</td>
+                <td class="cm-kh-item">詭弁</td>
+                <td class="cm-kh-item">医療</td>
+                <td class="cm-kh-dice" rowspan="3">1</td>
+                <td class="cm-kh-note" rowspan="3">→どのノウハウ区分からでも最低1個は取得</td>
+              </tr>
+              <tr>
+                <td class="cm-kh-item">ツンデレ</td>
+                <td class="cm-kh-item hl">眼鏡</td>
+                <td class="cm-kh-item">法律</td>
+                <td class="cm-kh-item">物理学</td>
+              </tr>
+              <tr class="cm-block-bottom">
+                <td class="cm-kh-item">神経質</td>
+                <td class="cm-kh-item">科学</td>
+                <td class="cm-kh-item">数学</td>
+                <td class="cm-kh-item">心理学</td>
+              </tr>
+
+              <!-- コミュニケート -->
+              <tr class="cm-block-top">
+                <td class="cm-kh-cat" rowspan="3">コミュニケート</td>
+                <td class="cm-kh-item">イケメン</td>
+                <td class="cm-kh-item">陽気な黒人</td>
+                <td class="cm-kh-item">音楽</td>
+                <td class="cm-kh-item">おしゃれ</td>
+                <td class="cm-kh-dice" rowspan="3">1</td>
+                <td class="cm-kh-note" rowspan="3">→どのノウハウ区分からでも最低1個は取得</td>
+              </tr>
+              <tr>
+                <td class="cm-kh-item">紳士</td>
+                <td class="cm-kh-item">話術</td>
+                <td class="cm-kh-item hl">芸術</td>
+                <td class="cm-kh-item">料理</td>
+              </tr>
+              <tr class="cm-block-bottom">
+                <td class="cm-kh-item">ポンコツ</td>
+                <td class="cm-kh-item">綺麗好き</td>
+                <td class="cm-kh-item">愛嬌</td>
+                <td class="cm-kh-item">語学堪能</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        以下、ジョブごとに設定されているノウハウ取得の条件である。
+
+        <table class="cm-table">
+          <thead>
+            <tr>
+              <th class="cm-job-col">ジョブ</th>
+              <th style="min-width: 240px;">条件</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>エンジニア</td>
+              <td>テクニックから3つ以上</td>
+            </tr>
+            <tr>
+              <td>サポーター</td>
+              <td>コミュニケートから3つ以上</td>
+            </tr>
+            <tr>
+              <td>オペレーター</td>
+              <td>ブレインかコミュニケートから3つ以上</td>
+            </tr>
+            <tr>
+              <td>サイエンティスト</td>
+              <td>ブレインから3つ以上</td>
+            </tr>
+            <tr>
+              <td>マネージャー</td>
+              <td>全てのノウハウから2つずつ</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ③ジョブスキルを決定する -->
+    <div class="cm-step">
+      <div class="cm-step-title">③ジョブスキルを決定する</div>
+      <div class="cm-body">
+        初期スキルとして【ノウハウ流用】【徹夜作業】を獲得している。<br>
+        さらに選択したジョブのスキルから2個獲得。<br>
+        （つまり合計4個のスキルを獲得し使用できることになる）<br>
+        同じスキルは1ターンごとに1回のみ扱える（【徹夜作業】を除く）<br>
+        各ジョブスキル一覧を参照して選択すること。
+        <div class="cm-qa-box">
+          <strong>Q.【ノウハウ流用】を他PCに使用した時、複数のノウハウがある時はその分だけ［バイタル］が減りますか？</strong><br>
+          <strong>A.</strong>いいえ。＋1Dの場合も、＋4Dの場合も［バイタル］の消費は常に－1です。
+        </div>
+      </div>
+    </div>
+
+    <!-- ④フレーバーを決定する -->
+    <div class="cm-step">
+      <div class="cm-step-title">④フレーバーを決定する</div>
+      <div class="cm-body">
+        PC名(カナ)／年齢／性別<br>
+        （経歴、世界を救いたい理由への記載は任意）
+      </div>
+    </div>
+  </div>
+
   <!-- 2. ジョブスキル一覧タブ -->
   <div id="tab-skills" class="tab-panel">
     <div class="sheet-title">ジョブスキル一覧</div>
@@ -1502,7 +1931,7 @@
 
     <!-- メインタスク -->
     <div class="rule-section">
-      <div class="rule-heading">「メインタスク」　青いカード！</div>
+      <div class="rule-heading">「メインタスク」 青いカード！</div>
       <div class="indent-block" style="margin-bottom:10px;">
         メインタスクをすべてクリアすることで、ゲームクリアとなる。<br>
         セッション開始時に、全部で何枚のメインタスクが存在するかをGMはPLに伝える。<br>
@@ -1604,7 +2033,7 @@
 
     <!-- 割り込みタスク -->
     <div class="rule-section">
-      <div class="rule-heading">「割り込みタスク」　オレンジのカード！</div>
+      <div class="rule-heading">「割り込みタスク」 オレンジのカード！</div>
       <div class="indent-block" style="margin-bottom:10px;">
         割り込んでくる仕事のこと。<br>
         セッション中に、様々なタイミングでメインタスクの邪魔をしてくる。<br>
@@ -2412,14 +2841,14 @@ function updateCalculatedDisplays() {
     .join("");
 
   const selectedSkillNames = c.skills.filter(s => s && s.trim() !== "");
-  const skillLine2 = selectedSkillNames.length > 0 ? selectedSkillNames.join("　") : "";
+  const skillLine2 = selectedSkillNames.length > 0 ? selectedSkillNames.join(" ") : "";
 
   const memoLines = [
     `◆${c.job || "未設定"}`,
     `テクニック${techCount}／ブレイン${brainCount}／コミュニケート${commCount}`,
     khJoined,
     "",
-    "【ノウハウ流用】　【徹夜作業】"
+    "【ノウハウ流用】 【徹夜作業】"
   ];
   if (skillLine2) memoLines.push(skillLine2);
 
@@ -2583,3 +3012,4 @@ renderAllSkillsRef();
 </script>
 </body>
 </html>
+```[cite: 1]
