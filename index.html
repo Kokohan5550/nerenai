@@ -644,10 +644,9 @@
     width: 100%;
     border: none;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: bold;
-    text-align: center;
-    text-align-last: center;
+    text-align: left;
     background: transparent;
     cursor: pointer;
     padding: 4px 2px;
@@ -659,13 +658,13 @@
 
   @media (max-width: 640px) {
     .skill-name-cell {
-      width: 245px;
-      min-width: 245px;
+      width: 235px;
+      min-width: 235px;
       padding: 4px 4px !important;
     }
     .skill-select {
-      font-size: 12.5px;
-      letter-spacing: -0.02em;
+      font-size: 11.5px;
+      letter-spacing: -0.03em;
       padding: 4px 0;
     }
   }
@@ -1919,7 +1918,7 @@ const JOB_SKILLS = [
   { job: "マネージャー", name: "【それだけは許さない】", cost: "徹夜+1", cond: "セッション1回", timing: "任意", target: "全PC", effect: "セッション中に1度だけ、割り込みタスクが発生した時に発動できる。そのタスクは消滅する。この時スキルの対象となったタスクの〈影響〉の効果は適用されず、タスクのクリア扱いとならない。（クリア報酬は獲得できない）" },
   { job: "マネージャー", name: "【高給取り】", cost: "なし", cond: "なし", timing: "なし", target: "自身", effect: "タスクキルフェイズ終了時、自身の予算を+2する。" },
   { job: "マネージャー", name: "【その場しのぎの達人】", cost: "徹夜+1", cond: "サイクル1回", timing: "任意", target: "全PC", effect: "サイクル中1度だけ発動できる。「影響：フィールド」のタスクを1つ選択する。発動したサイクル中、そのタスクの影響を無効にする。" },
-  { job: "マネージャー", name: "【火事場のリーダーシップ】", cost: "バイタル-2", cond: "なし", timing: "なし", target: "自身／他PC", effect: "ファンブル表と欠員表を振るとき、代わりにクリティカル表を振る。" }
+  { job: "マネージャー", name: "【火事場のリーダーシップ】", cost: "バイタル-2", cond: "なし", timing: "なし", target: "自身／他PC", effect: "ファンブル表と金欠表を振るとき、代わりにクリティカル表を振る。" }
 ];
 
 const STORAGE_KEY = "nerenai_trpg_excel_style_v2";
