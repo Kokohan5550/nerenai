@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ネバー・レイト・ナイターズ キャラクターシート</title>
+<style>
+  :root {
+    --navy: #1b365d;
+    --navy-light: #2c5282;
+    --selected-bg: #bdd7ee;
+    --gray-cell: #d9d9d9;
+    --border: #000000;
+    --bg: #eef2f6;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: #000;
+    font-size: 13px;
+    line-height: 1.45;
+    padding-bottom: 76px;
+  }
+
+  /* 上部固定ヘッダー（キャラ管理バー＋シートタブをまとめて上部固定） */
+  .sticky-top-wrapper {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+
+  /* Top App Bar (Character Save/Switch) */
+  .top-toolbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 8px 14px;
+  }
+
+  .toolbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .char-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .char-bar select {
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid #fff;
+    font-size: 13px;
+    font-weight: bold;
+    background: #fff;
+    color: #000;
+    max-width: 190px;
+  }
+
+  .btn {
+    padding: 4px 10px;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:hover { opacity: 0.88; }
+  .btn-white { background: #fff; color: var(--navy); }
+  .btn-green { background: #2f855a; color: #fff; }
+  .btn-red { background: #c53030; color: #fff; }
+  .btn-outline { background: #fff; border: 1px solid #666; color: #000; }
+
+  /* Sheet Tabs（画面サイズに応じて1列〜2列に可変・折り返し） */
+  .sheet-tabs-bar {
+    background: #dfe4ea;
+    border-bottom: 1px solid #999;
+  }
+
+  .sheet-tabs {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    padding: 5px 8px 0;
+    gap: 4px 4px;
+  }
+
+  .sheet-tab {
+    padding: 6px 12px;
+    background: #eceff4;
+    border: 1px solid #999;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    font-size: 12px;
+    font-weight: bold;
+    color: #333;
+    cursor: pointer;
+    flex: 1 1 auto;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* 画面幅が狭い時はタブが綺麗に2列前後で折り返すように調整 */
+  @media (max-width: 780px) {
+    .sheet-tabs {
+      padding: 5px 6px 4px;
+      gap: 4px;
+    }
+    .sheet-tab {
+      flex: 1 1 calc(25% - 4px);
+      min-width: 115px;
+      border-bottom: 1px solid #999;
+      border-radius: 4px;
+      padding: 5px 6px;
+      font-size: 11.5px;
+    }
+    .sheet-tab.active {
+      top: 0;
+      border-bottom: 1px solid var(--navy);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .sheet-tab {
+      flex: 1 1 calc(50% - 4px);
+      font-size: 11.5px;
+    }
+  }
+
+  .sheet-tab.active {
+    background: #fff;
+    color: var(--navy);
+    border-top: 2px solid var(--navy);
+    position: relative;
+    top: 1px;
+  }
+
+  /* Main Sheet Paper */
+  .sheet-container {
+    max-width: 1120px;
+    margin: 14px auto;
+    background: #fff;
+    padding: 20px 24px 28px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    border: 1px solid #ccc;
+  }
+
+  @media (max-width: 640px) {
+    .sheet-container {
+      padding: 12px 10px 20px;
+      margin: 8px auto;
+    }
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .sheet-title {
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 0.04em;
+    margin-bottom: 14px;
+    color: #000;
+  }
+
+  /* Excel Grid Tables */
+  table.xl-table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  table.xl-table th,
+  table.xl-table td {
+    border: 1px solid var(--border);
+    padding: 0;
+    vertical-align: middle;
+  }
+
+  .xl-header {
+    background: var(--navy);
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+    padding: 5px 8px !important;
+    white-space: nowrap;
+  }
+
+  .xl-input {
+    width: 100%;
+    height: 100%;
+    min-height: 28px;
+    border: none;
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    background: transparent;
+    color: #000;
+  }
+
+  .xl-input:focus {
+    outline: 2px solid #2b6cb0;
+    background: #f0f8ff;
+  }
+
+  .xl-select {
+    width: 100%;
+    min-height: 28px;
+    border: none;
+    padding: 4px 6px;
+    font-family: inherit;
+    font-size: 13px;
+    background: #fff;
+    color: #000;
+    cursor: pointer;
+  }
+
+  .xl-gray {
+    background: var(--gray-cell);
+    text-align: center;
+    font-weight: bold;
+  }
+
+  .xl-gray input {
+    text-align: center;
+    font-weight: bold;
+    font-size: 14px;
+  }
+
+  .xl-textarea {
+    width: 100%;
+    min-height: 76px;
+    border: none;
+    padding: 6px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+    display: block;
+  }
+
+  .xl-textarea:focus {
+    outline: 2px solid #2b6cb0;
+    background: #f0f8ff;
+  }
+
+  /* Top Profile Section Layout */
+  .profile-row-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .profile-table-box {
+    width: 440px;
+    max-width: 100%;
+  }
+
+  .char-image-box {
+    width: 240px;
+    max-width: 100%;
+    min-height: 290px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .char-image-header {
+    background: var(--navy);
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .char-image-preview {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    min-height: 215px;
+  }
+
+  .char-image-preview:hover {
+    background: #edf2f7;
+  }
+
+  .char-image-preview img {
+    max-width: 100%;
+    max-height: 245px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .char-image-placeholder {
+    color: #666;
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.6;
+    pointer-events: none;
+  }
+
+  .char-image-actions {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-top: 1px solid #ccc;
+    background: #fff;
+  }
+
+  @media (max-width: 768px) {
+    .char-image-box {
+      width: 100%;
+      min-height: 220px;
+    }
+  }
+
+  /* =========================================================
+     中段：画像レイアウト完全準拠（左9行ノウハウ表 ＋ 右9行ルール＆ジョブ条件表）
+     ========================================================= */
+  .middle-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 18px;
+    flex-wrap: nowrap;
+  }
+
+  .knowhow-area {
+    flex: 0 0 54%;
+    min-width: 0;
+  }
+
+  .rules-area {
+    flex: 1 1 46%;
+    min-width: 0;
+    padding-top: 21px; /* 上部の「↓クリックで色が変化」行と同じ高さ分だけ下げて1行目と水平揃え */
+  }
+
+  @media (max-width: 880px) {
+    .middle-section {
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .knowhow-area {
+      flex: 1 1 100%;
+    }
+    .rules-area {
+      flex: 1 1 100%;
+      padding-top: 0;
+    }
+  }
+
+  .click-hint {
+    font-size: 12px;
+    color: #333;
+    height: 21px;
+    line-height: 21px;
+    padding-left: 138px;
+  }
+
+  @media (max-width: 520px) {
+    .click-hint { padding-left: 0; }
+  }
+
+  /* 左側：ノウハウ9行グリッド */
+  table.kh-table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+    border: 2px solid #000;
+  }
+
+  table.kh-table td {
+    border: 1px solid var(--border);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .kh-cat {
+    background: var(--navy);
+    color: #fff;
+    font-weight: bold;
+    width: 134px;
+    padding: 4px 2px;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    border: 2px solid #000 !important;
+  }
+
+  @media (max-width: 520px) {
+    .kh-cat { width: 82px; font-size: 11px; padding: 4px 1px; }
+  }
+
+  .kh-cell {
+    height: 31px;
+    padding: 0 2px;
+    cursor: pointer;
+    user-select: none;
+    background: #fff;
+    font-size: 13.5px;
+    transition: background-color 0.1s;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  @media (max-width: 520px) {
+    .kh-cell { height: 32px; font-size: 11.5px; }
+  }
+
+  .kh-cell:hover {
+    background: #edf2f7;
+  }
+
+  .kh-cell.selected {
+    background: var(--selected-bg) !important;
+    font-weight: bold;
+  }
+
+  .kh-count-cell {
+    width: 52px;
+    font-size: 17px;
+    font-weight: bold;
+    background: #fff;
+    border: 2px solid #000 !important;
+  }
+
+  @media (max-width: 520px) {
+    .kh-count-cell { width: 34px; font-size: 15px; }
+  }
+
+  .block-top td { border-top: 2px solid #000 !important; }
+  .block-bottom td { border-bottom: 2px solid #000 !important; }
+
+  /* 右側：画像と同一の9行構成（上3行ルール説明＋下6行ジョブ条件表） */
+  .rules-text-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rules-text-line {
+    height: 31px;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    color: #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rules-text-line.indent {
+    padding-left: 10px;
+  }
+
+  @media (max-width: 880px) {
+    .rules-text-line {
+      height: auto;
+      min-height: 26px;
+      white-space: normal;
+      line-height: 1.5;
+    }
+  }
+
+  table.rules-table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+    border: 1px solid #000;
+  }
+
+  table.rules-table th,
+  table.rules-table td {
+    height: 31px;
+    padding: 0 6px !important;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 13px;
+    border: 1px solid #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  table.rules-table th.xl-header {
+    font-size: 13.5px;
+    font-weight: bold;
+  }
+
+  @media (max-width: 520px) {
+    table.rules-table th,
+    table.rules-table td {
+      font-size: 11.5px;
+      white-space: normal;
+      height: auto;
+      padding: 5px 4px !important;
+    }
+  }
+
+  /* Validation Status Strip */
+  .status-strip {
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e0;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .status-line {
+    width: 100%;
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+
+  .badge-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .badge {
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-weight: bold;
+    font-size: 11.5px;
+  }
+  .badge-ok { background: #c6f6d5; color: #22543d; border: 1px solid #9ae6b4; }
+  .badge-ng { background: #fed7d7; color: #742a2a; border: 1px solid #feb2b2; }
+
+  /* Bottom Skill Table (キャラシ用) */
+  .skill-table-wrap {
+    overflow-x: auto;
+    margin-top: 6px;
+  }
+
+  table.skill-table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 780px;
+  }
+
+  table.skill-table th {
+    background: var(--navy);
+    color: #fff;
+    font-weight: bold;
+    border: 1px solid var(--border);
+    padding: 6px 6px;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  table.skill-table td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    vertical-align: middle;
+    font-size: 12.5px;
+  }
+
+  .skill-name-cell {
+    width: 195px;
+    text-align: center;
+    font-weight: bold;
+  }
+  .skill-cost-cell { width: 85px; text-align: center; }
+  .skill-cond-cell { width: 95px; text-align: center; }
+  .skill-time-cell { width: 75px; text-align: center; }
+  .skill-targ-cell { width: 80px; text-align: center; }
+  .skill-eff-cell { text-align: left; line-height: 1.45; }
+
+  .skill-row-fixed { height: 54px; }
+  .skill-row-slot { height: 44px; }
+
+  .skill-select {
+    width: 100%;
+    border: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: bold;
+    text-align: center;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .skill-select:focus {
+    outline: 2px solid #2b6cb0;
+    background: #f0f8ff;
+  }
+
+  .skill-footer-note {
+    font-size: 12px;
+    color: #222;
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* =========================================================
+     ジョブスキル一覧：Excelスキル表
+     ========================================================= */
+  .job-filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+
+  .job-pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .job-pill {
+    padding: 6px 14px;
+    border: 1.5px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  .job-pill.active {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .skill-excel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .skill-excel-item {
+    width: 100%;
+  }
+
+  .skill-excel-title {
+    display: inline-block;
+    background: #1b365d;
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: bold;
+    padding: 5px 14px;
+    border: 1px solid #000;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    line-height: 1.3;
+  }
+
+  .skill-excel-table-wrap {
+    width: 100%;
+    border: 1px solid #000;
+    background: #fff;
+  }
+
+  table.skill-excel-table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+    border: none;
+  }
+
+  table.skill-excel-table th {
+    background: var(--navy);
+    color: #fff;
+    font-weight: bold;
+    border-right: 1px solid #000;
+    border-bottom: 1px solid #000;
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  table.skill-excel-table th:last-child {
+    border-right: none;
+  }
+
+  table.skill-excel-table td {
+    background: #fff;
+    color: #000;
+    border-right: 1px solid #000;
+    padding: 8px 6px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 13px;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  table.skill-excel-table td:last-child {
+    border-right: none;
+  }
+
+  table.skill-excel-table td.skill-excel-eff {
+    text-align: left;
+    padding: 8px 10px;
+  }
+
+  @media (max-width: 768px) {
+    table.skill-excel-table {
+      display: block;
+      width: 100%;
+      border: none;
+    }
+    table.skill-excel-table thead,
+    table.skill-excel-table tbody,
+    table.skill-excel-table tr {
+      display: block;
+      width: 100%;
+    }
+    table.skill-excel-table colgroup {
+      display: none;
+    }
+    table.skill-excel-table thead {
+      display: none;
+    }
+    table.skill-excel-table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+    table.skill-excel-table tbody td {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      border: none;
+      border-bottom: 1px solid #000;
+      padding: 0;
+      font-size: 12.5px;
+      width: 100%;
+      min-width: 0;
+    }
+    table.skill-excel-table tbody td:nth-child(odd):not(.skill-excel-eff) {
+      border-right: 1px solid #000;
+    }
+    table.skill-excel-table tbody td::before {
+      content: attr(data-label);
+      display: block;
+      width: 100%;
+      background: var(--navy);
+      color: #fff;
+      font-weight: bold;
+      font-size: 11px;
+      padding: 4px 4px;
+      text-align: center;
+      border-bottom: 1px solid #000;
+      box-sizing: border-box;
+      margin: 0;
+    }
+    table.skill-excel-table tbody td span.cell-val {
+      padding: 7px 6px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      box-sizing: border-box;
+    }
+    table.skill-excel-table tbody td.skill-excel-eff {
+      grid-column: 1 / -1;
+      border-right: none;
+      border-bottom: none;
+      padding: 0;
+    }
+    table.skill-excel-table tbody td.skill-excel-eff span.cell-val {
+      text-align: left;
+      justify-content: flex-start;
+      padding: 8px 10px;
+    }
+  }
+
+  /* =========================================================
+     ルール参照タブ用スタイル（用語説明・タスクカード・固定タスク・流れ・発動条件）
+     ========================================================= */
+  .rule-section {
+    margin-bottom: 20px;
+  }
+
+  .rule-heading {
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--navy);
+    border-left: 4px solid var(--navy);
+    padding-left: 8px;
+    margin-bottom: 8px;
+  }
+
+  .term-card {
+    border: 1px solid #999;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+
+  .term-card-header {
+    background: #edf2f7;
+    border-bottom: 1px solid #999;
+    padding: 5px 10px;
+    font-weight: bold;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .term-card-header span.sub {
+    font-size: 12px;
+    font-weight: normal;
+    color: #333;
+  }
+
+  .term-card-body {
+    padding: 8px 14px;
+    line-height: 1.65;
+  }
+
+  /* タスクカードビジュアル再現 */
+  .task-visual-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    margin-bottom: 16px;
+  }
+
+  .tcard {
+    width: 265px;
+    flex: 0 0 265px;
+    border: 2px solid #000;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 固定タスク2枚（予算申請と部内鼓舞）のサイズ・各行の高さを完全一致させる */
+  .fixed-cards-row {
+    align-items: stretch;
+  }
+  .fixed-cards-row .tcard {
+    width: 280px;
+    flex: 0 0 280px;
+  }
+  .fixed-cards-row .tcard-row-kh {
+    min-height: 46px;
+  }
+  .fixed-cards-row .tcard-row-clear {
+    min-height: 36px;
+  }
+  .fixed-cards-row .tcard-row-effect {
+    min-height: 48px;
+  }
+  .fixed-cards-row .tcard-flavor {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: auto;
+  }
+
+  .tcard-blue { border-color: #0070c0; }
+  .tcard-blue .tcard-top-badge { background: #fff; color: #000; }
+  .tcard-blue .tcard-top-title { background: #0099e5; color: #fff; }
+  .tcard-blue .tcard-lbl { background: #bce4fa; color: #000; }
+  .tcard-blue .tcard-flavor { background: #0099e5; color: #fff; }
+
+  .tcard-orange { border-color: #e46c0a; }
+  .tcard-orange .tcard-top-badge { background: #fff; color: #000; }
+  .tcard-orange .tcard-top-title { background: #f79646; color: #fff; }
+  .tcard-orange .tcard-lbl { background: #fde9d9; color: #000; }
+  .tcard-orange .tcard-flavor { background: #f79646; color: #fff; }
+
+  .tcard-header {
+    display: flex;
+    border-bottom: 1.5px solid currentColor;
+    font-weight: bold;
+  }
+
+  .tcard-top-badge {
+    width: 66px;
+    flex: 0 0 66px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    padding: 8px 4px;
+    border-right: 1.5px solid #0070c0;
+  }
+  .tcard-orange .tcard-top-badge {
+    border-right-color: #e46c0a;
+  }
+
+  .tcard-top-title {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13.5px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .tcard-row {
+    display: flex;
+    border-bottom: 1px solid #999;
+  }
+
+  .tcard-lbl {
+    width: 66px;
+    flex: 0 0 66px;
+    font-weight: bold;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6px 3px;
+    border-right: 1px solid #999;
+    line-height: 1.25;
+  }
+
+  .tcard-val {
+    flex: 1;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: bold;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  .tcard-kh-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 4px 8px;
+    text-align: center;
+  }
+
+  .tcard-flavor {
+    padding: 7px 8px;
+    font-size: 10.5px;
+    text-align: center;
+    line-height: 1.35;
+    margin-top: auto;
+  }
+
+  .task-explain-box {
+    flex: 1 1 360px;
+    line-height: 1.7;
+  }
+
+  .task-explain-item {
+    margin-bottom: 10px;
+  }
+
+  .task-explain-item strong {
+    display: inline-block;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+
+  .indent-block {
+    padding-left: 16px;
+  }
+
+  /* ゲームの流れの枠線ボックス */
+  .flow-cycle-box {
+    border: 2px solid #000;
+    padding: 14px 16px;
+    background: #fff;
+    margin-bottom: 16px;
+    line-height: 1.75;
+  }
+
+  .flow-phase {
+    margin-bottom: 12px;
+  }
+
+  .flow-phase:last-child {
+    margin-bottom: 0;
+  }
+
+  .flow-phase-title {
+    font-weight: bold;
+    font-size: 14px;
+    color: var(--navy);
+  }
+
+  .flow-field-note {
+    background: #f0f4f8;
+    border-left: 3px solid var(--navy);
+    padding: 4px 10px;
+    margin: 6px 0 6px 16px;
+    font-weight: bold;
+    font-size: 12.5px;
+  }
+
+  /* Floating Bottom Bar */
+  .floating-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 2px solid var(--navy);
+    padding: 8px 16px;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.12);
+    z-index: 95;
+  }
+  .floating-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .toast {
+    position: fixed;
+    top: 86px;
+    right: 16px;
+    background: #1a202c;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- 上部固定ラッパー（キャラ管理バー＋シートタブ） -->
+<div class="sticky-top-wrapper">
+  <div class="top-toolbar">
+    <div class="toolbar-inner">
+      <div style="font-weight:bold; font-size:14px;">ネバー・レイト・ナイターズ Webキャラシ</div>
+      <div class="char-bar">
+        <select id="charSelect" title="保存済みキャラクター切替"></select>
+        <button class="btn btn-white" type="button" onclick="createNewCharacter()">＋ 新規</button>
+        <button class="btn btn-white" type="button" onclick="duplicateCharacter()">複製</button>
+        <button class="btn btn-red" type="button" onclick="deleteCharacter()">削除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- シートタブ（上部固定＆画面サイズに応じて1列〜2列可変） -->
+  <div class="sheet-tabs-bar">
+    <div class="sheet-tabs">
+      <button class="sheet-tab active" data-tab="sheet">キャラシ</button>
+      <button class="sheet-tab" data-tab="skills">ジョブスキル一覧</button>
+      <button class="sheet-tab" data-tab="conditions">発動条件とは？</button>
+      <button class="sheet-tab" data-tab="terms">用語説明</button>
+      <button class="sheet-tab" data-tab="tasks">タスクカード</button>
+      <button class="sheet-tab" data-tab="fixed">固定タスク</button>
+      <button class="sheet-tab" data-tab="flow">ゲームの流れ</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-container">
+  <!-- 1. キャラシタブ -->
+  <div id="tab-sheet" class="tab-panel active">
+    <div class="sheet-title">ネバー・レイト・ナイターズ　キャラクターシート</div>
+
+    <!-- 上部プロフィールテーブル -->
+    <div class="profile-row-wrap">
+      <div class="profile-table-box">
+        <table class="xl-table">
+          <colgroup>
+            <col style="width: 115px;">
+            <col style="width: 115px;">
+            <col style="width: 95px;">
+            <col style="width: 115px;">
+          </colgroup>
+          <tr>
+            <th class="xl-header">PL</th>
+            <td colspan="3"><input type="text" class="xl-input" id="charPl" placeholder=""></td>
+          </tr>
+          <tr>
+            <th class="xl-header">名前</th>
+            <td colspan="3"><input type="text" class="xl-input" id="charName" placeholder=""></td>
+          </tr>
+          <tr>
+            <th class="xl-header">カナ</th>
+            <td colspan="3"><input type="text" class="xl-input" id="charKana" placeholder=""></td>
+          </tr>
+          <tr>
+            <th class="xl-header">年齢</th>
+            <td><input type="text" class="xl-input" id="charAge"></td>
+            <th class="xl-header">性別</th>
+            <td><input type="text" class="xl-input" id="charGender"></td>
+          </tr>
+          <tr>
+            <th class="xl-header">ジョブ</th>
+            <td>
+              <select class="xl-select" id="charJob">
+                <option value=""></option>
+                <option value="エンジニア">エンジニア</option>
+                <option value="サポーター">サポーター</option>
+                <option value="オペレーター">オペレーター</option>
+                <option value="サイエンティスト">サイエンティスト</option>
+                <option value="マネージャー">マネージャー</option>
+              </select>
+            </td>
+            <th class="xl-header">PL数</th>
+            <td>
+              <select class="xl-select" id="playerCount">
+                <option value=""></option>
+                <option value="3">3人</option>
+                <option value="4">4人</option>
+                <option value="5">5人</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <th class="xl-header">バイタル</th>
+            <td class="xl-gray"><input type="number" class="xl-input" id="stVital" min="0" max="20" value=""></td>
+            <th class="xl-header">予算</th>
+            <td class="xl-gray"><input type="number" class="xl-input" id="stBudget" min="0" max="20" value=""></td>
+          </tr>
+          <tr>
+            <th class="xl-header">経歴</th>
+            <td colspan="3"><input type="text" class="xl-input" id="charHistory"></td>
+          </tr>
+          <tr>
+            <th class="xl-header">世界を救いたい理由</th>
+            <td colspan="3"><input type="text" class="xl-input" id="charReason"></td>
+          </tr>
+          <tr>
+            <th class="xl-header">キャラクターメモ</th>
+            <td colspan="3"><textarea class="xl-textarea" id="charMemo"></textarea></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- 右側：立ち絵・画像アップロード枠 -->
+      <div class="char-image-box">
+        <div class="char-image-header">キャラクター画像</div>
+        <div class="char-image-preview" onclick="document.getElementById('charImageInput').click()" title="クリックして画像をアップロード">
+          <img id="charImagePreview" src="" alt="キャラクター画像" style="display:none;">
+          <div id="charImagePlaceholder" class="char-image-placeholder">
+            クリックして<br>画像をアップロード
+          </div>
+        </div>
+        <input type="file" id="charImageInput" accept="image/*" style="display:none;">
+        <div class="char-image-actions">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('charImageInput').click()">画像選択</button>
+          <button type="button" class="btn btn-red" id="clearCharImageBtn" onclick="clearCharacterImage()" style="display:none;">削除</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中段：画像レイアウト完全準拠（左に9行ノウハウ表、右に3行ルール＋6行ジョブ条件表） -->
+    <div class="middle-section">
+      <div class="knowhow-area">
+        <div class="click-hint">↓クリックで色が変化</div>
+        <table class="kh-table" id="knowhowTable"></table>
+
+        <div class="status-strip">
+          <div class="status-line"><strong>選択中：</strong><span id="khListText">なし</span></div>
+          <div class="badge-line" id="validationBadges"></div>
+        </div>
+      </div>
+
+      <div class="rules-area">
+        <div class="rules-text-rows">
+          <div class="rules-text-line">・合計6個のノウハウを取得</div>
+          <div class="rules-text-line">・どのノウハウ区分からでも最低1個は取得</div>
+          <div class="rules-text-line indent">以下、ジョブごとに設定されているノウハウ取得の条件である。</div>
+        </div>
+        <table class="rules-table">
+          <colgroup>
+            <col style="width: 38%;">
+            <col style="width: 62%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="xl-header">ジョブ</th>
+              <th class="xl-header">条件</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>エンジニア</td><td>テクニックから3つ以上</td></tr>
+            <tr><td>サポーター</td><td>コミュニケートから3つ以上</td></tr>
+            <tr><td>オペレーター</td><td>ブレインかコミュニケートから3つ以上</td></tr>
+            <tr><td>サイエンティスト</td><td>ブレインから3つ以上</td></tr>
+            <tr><td>マネージャー</td><td>全てのノウハウから2つずつ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 下段：スキルテーブル -->
+    <div class="skill-table-wrap">
+      <table class="skill-table">
+        <thead>
+          <tr>
+            <th class="skill-name-cell">スキル名</th>
+            <th class="skill-cost-cell">コスト</th>
+            <th class="skill-cond-cell">発動条件</th>
+            <th class="skill-time-cell">タイミング</th>
+            <th class="skill-targ-cell">対象</th>
+            <th class="skill-eff-cell" style="text-align:center;">効果</th>
+          </tr>
+        </thead>
+        <tbody id="skillTableBody">
+          <!-- 固定2行 -->
+          <tr class="skill-row-fixed">
+            <td class="skill-name-cell">【ノウハウ流用】</td>
+            <td class="skill-cost-cell">※</td>
+            <td class="skill-cond-cell">※</td>
+            <td class="skill-time-cell">判定前</td>
+            <td class="skill-targ-cell">自身／他PC</td>
+            <td class="skill-eff-cell">判定を行う前に、発動できる。判定を行うタスクの「有効ノウハウ」に自身のノウハウが記載されている数だけ、ダイスを追加する。これは他PCにも使用できるが、他PCに使用するときのみ［バイタル］を－1する。</td>
+          </tr>
+          <tr class="skill-row-fixed">
+            <td class="skill-name-cell">【徹夜作業】</td>
+            <td class="skill-cost-cell">［徹夜］＋1</td>
+            <td class="skill-cond-cell">なし</td>
+            <td class="skill-time-cell">判定中</td>
+            <td class="skill-targ-cell">自身</td>
+            <td class="skill-eff-cell">判定中、出目を確認した後に発動できる。任意のダイスを好きなだけ選択し、それらのダイスを振り直す。このスキルは例外的に、1ターン内で［徹夜］が3になるまで使用できる。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="skill-footer-note">
+      <span>↑ジョブを選択してからスキル名をプルダウンで選択するとコスト・発動条件・タイミング・対象・効果が自動表示される</span>
+      <button class="btn btn-outline" type="button" onclick="addSkillRow()">＋ スキル行を追加</button>
+    </div>
+  </div>
+
+  <!-- 2. ジョブスキル一覧タブ -->
+  <div id="tab-skills" class="tab-panel">
+    <div class="sheet-title">ジョブスキル一覧</div>
+    <div class="job-filter-bar">
+      <div class="job-pill-group" id="jobPillGroup">
+        <button type="button" class="job-pill active" data-job="エンジニア">エンジニア</button>
+        <button type="button" class="job-pill" data-job="サポーター">サポーター</button>
+        <button type="button" class="job-pill" data-job="オペレーター">オペレーター</button>
+        <button type="button" class="job-pill" data-job="サイエンティスト">サイエンティスト</button>
+        <button type="button" class="job-pill" data-job="マネージャー">マネージャー</button>
+      </div>
+    </div>
+
+    <div class="skill-excel-list" id="allSkillsRefList"></div>
+  </div>
+
+  <!-- 3. 発動条件・スキル使用についてタブ -->
+  <div id="tab-conditions" class="tab-panel">
+    <div class="sheet-title">発動条件・スキルの使用について</div>
+
+    <div class="rule-section">
+      <div class="rule-heading">発動条件とは？</div>
+      <div class="task-visual-row">
+        <div class="tcard tcard-blue">
+          <div class="tcard-header">
+            <div class="tcard-top-badge">A</div>
+            <div class="tcard-top-title">通信設備を完成させろ！</div>
+          </div>
+          <div class="tcard-row">
+            <div class="tcard-lbl">ノウハウ区分</div>
+            <div class="tcard-val">テクニック／ブレイン</div>
+          </div>
+          <div class="tcard-row">
+            <div class="tcard-lbl">判定種別</div>
+            <div class="tcard-val">セット：1、2、5、6</div>
+          </div>
+          <div class="tcard-row">
+            <div class="tcard-lbl">有効ノウハウ</div>
+            <div class="tcard-val">
+              <div class="tcard-kh-grid">
+                <span>手際</span><span>ガジェット</span>
+                <span>数学</span><span>語学堪能</span>
+              </div>
+            </div>
+          </div>
+          <div class="tcard-row">
+            <div class="tcard-lbl">クリア</div>
+            <div class="tcard-val">メインタスク「B」「C」を<br>オープンする。</div>
+          </div>
+          <div class="tcard-row" style="border-bottom:none;">
+            <div class="tcard-lbl">影響<br>＜アタック＞</div>
+            <div class="tcard-val">全員の［バイタル］と［予算］を<br>－1する。</div>
+          </div>
+          <div class="tcard-flavor">ワタシタチ、ちきゅうご、シカ、ワカリマセン。</div>
+        </div>
+
+        <div class="task-explain-box">
+          <p style="margin-bottom:12px;">
+            例えば、自分のターンで左のタスクカードを処理する際に、<br>
+            ジョブスキル<strong>【最新鋭】</strong>で＋2Dを適用したい！となった場合、
+          </p>
+          <p style="margin-bottom:12px;">
+            記載されているノウハウ区分「テクニック／ブレイン」のうち、<br>
+            PCは<strong>「テクニック」</strong>を選ばなければならない。
+          </p>
+          <p style="margin-bottom:12px;">
+            なぜなら、【最新鋭】の発動条件が<strong>「テクニック」</strong>になっているからだ。
+          </p>
+          <p>
+            「テクニック」をロールするなら【最新鋭】を発動できるが、<br>
+            「ブレイン」をロールするなら【最新鋭】は発動できない。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-section">
+      <div class="rule-heading">タイミングについて</div>
+      <div class="indent-block">
+        あまり厳密にはしない、GMに頼み込めば時間を巻き戻してスキルを適用していたことにしてもよい。
+      </div>
+    </div>
+
+    <div class="rule-section">
+      <div class="rule-heading">スキルの使用制限</div>
+      <div class="indent-block">
+        同じスキルは1ターンごとに1回のみ扱える（<strong>【徹夜作業】</strong>を除く）
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 用語説明タブ -->
+  <div id="tab-terms" class="tab-panel">
+    <div class="sheet-title">用語説明</div>
+
+    <div class="term-card">
+      <div class="term-card-header">［バイタル］ <span class="sub">（上限10／下限0）</span></div>
+      <div class="term-card-body">
+        生命力。0になると［気絶］する。
+      </div>
+    </div>
+
+    <div class="term-card">
+      <div class="term-card-header">［予算］ <span class="sub">（上限10／下限0）</span></div>
+      <div class="term-card-body">
+        スキルを発動したり、売店でアイテムを購入したりできる。<br>
+        マイナスになった場合、「金欠表」を振ってから0に戻すこと。<br>
+        PC間での予算の譲渡不可。
+      </div>
+    </div>
+
+    <div class="term-card">
+      <div class="term-card-header">［徹夜］ <span class="sub">（上限3／下限0）</span></div>
+      <div class="term-card-body">
+        初期値は0。<br>
+        初期スキル【徹夜作業】を行うと増えるステータス。<br>
+        1ターン内で［徹夜］が3になるまで使用できる。<br>
+        上限の3になると、スキルを実行したのち［気絶］する。
+      </div>
+    </div>
+
+    <div class="term-card">
+      <div class="term-card-header">［士気］</div>
+      <div class="term-card-body">
+        現場の従業員たちの士気。<br>
+        トラブルに対処できなくなるとだんだん下がってくる。<br>
+        ［士気］が0になると現場従業員の心が折れてバッドエンドを迎える。<br>
+        初期値はPLが3人の際は「5」。PLが4人の際は「4」。PLが5人の際は「3」。
+      </div>
+    </div>
+
+    <div class="term-card">
+      <div class="term-card-header">［納期］</div>
+      <div class="term-card-body">
+        ［納期］が0になった次の、タスクキルフェイズ終了時までセッションを行う。<br>
+        それまでにメインタスクが全てクリアされていなければバッドエンドを迎える。<br>
+        初期値はPLが3人の際は「3」、PLが4人の際は「2」、PLが5人の際は「1」に設定する。
+      </div>
+    </div>
+
+    <div class="term-card">
+      <div class="term-card-header">［気絶］</div>
+      <div class="term-card-body">
+        ［気絶］している間は、一切の判定やスキルおよびアイテムが使用不可。<br>
+        全員が［気絶］状態になるとバッドエンドを迎える。
+      </div>
+    </div>
+
+    <div class="term-card">
+      <div class="term-card-header">［病気］</div>
+      <div class="term-card-body">
+        「病気になる」といった処理をされたときに［病気］になる。<br>
+        この状態の間はスキルが使用不可。
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. タスクカードタブ -->
+  <div id="tab-tasks" class="tab-panel">
+    <div class="sheet-title">タスクカード</div>
+
+    <!-- メインタスク -->
+    <div class="rule-section">
+      <div class="rule-heading">「メインタスク」　青いカード！</div>
+      <div class="indent-block" style="margin-bottom:10px;">
+        メインタスクをすべてクリアすることで、ゲームクリアとなる。<br>
+        セッション開始時に、全部で何枚のメインタスクが存在するかをGMはPLに伝える。<br>
+        大体、A～Fまでの6枚が一般的。
+      </div>
+
+      <div class="task-visual-row">
+        <div class="tcard tcard-blue">
+          <div class="tcard-header">
+            <div class="tcard-top-badge">A</div>
+            <div class="tcard-top-title">通信設備を完成させろ！</div>
+          </div>
+          <div class="tcard-row">
+            <div class="tcard-lbl">ノウハウ区分</div>
+            <div class="tcard-val">テクニック／ブレイン</div>
+          </div>
+          <div class="tcard-row">
+            <div class="tcard-lbl">判定種別</div>
+            <div class="tcard-val">セット：1、2、5、6</div>
+          </div>
+          <div class="tcard-row">
+            <div class="tcard-lbl">有効ノウハウ</div>
+            <div class="tcard-val">
+              <div class="tcard-kh-grid">
+                <span>手際</span><span>ガジェット</span>
+                <span>数学</span><span>語学堪能</span>
+              </div>
+            </div>
+          </div>
+          <div class="tcard-row">
+            <div class="tcard-lbl">クリア</div>
+            <div class="tcard-val">メインタスク「B」「C」を<br>オープンする。</div>
+          </div>
+          <div class="tcard-row" style="border-bottom:none;">
+            <div class="tcard-lbl">影響<br>＜アタック＞</div>
+            <div class="tcard-val">全員の［バイタル］と［予算］を<br>－1する。</div>
+          </div>
+          <div class="tcard-flavor">ワタシタチ、ちきゅうご、シカ、ワカリマセン。</div>
+        </div>
+
+        <div class="task-explain-box">
+          <div class="task-explain-item">
+            <strong>ノウハウ区分</strong>
+            <div class="indent-block">
+              記載されているノウハウ区分でダイス判定を行うこと。<br>
+              例えば左のカードの場合、テクニックかブレインで判定すること。<br>
+              テクニック／ブレイン／コミュニケート／バイタルの4種類が存在する。<br>
+              バイタルと記載されている場合［バイタル］を消費した値だけダイスを振れる。
+            </div>
+          </div>
+
+          <div class="task-explain-item">
+            <strong>判定種別</strong>
+            <div class="indent-block">
+              種別にはトータル／セットの2種類。<br>
+              トータル：振ったダイスの出目の合計が記載された値以上であれば成功。<br>
+              セット：例えば左のカードの場合、「1、2、5、6」のダイスの出目を出して埋めていく必要がある。<br>
+              <div class="indent-block">
+                セットしたダイスの出目はプール可能で、足りない部分は次のPCが埋めることも可能。<br>
+                それでも足りない場合は、次のターンに持ち越してもOK。
+              </div>
+            </div>
+          </div>
+
+          <div class="task-explain-item">
+            <strong>有効ノウハウ</strong>
+            <div class="indent-block">
+              初期スキル【ノウハウ流用】の使用条件。<br>
+              例えば左のカードの場合、ノウハウ「手際、ガジェット、数学、語学堪能」のうち、<br>
+              「手際、ガジェット」を取得していたとしたら、＋2Dできる。<br>
+              このスキルは他PCのターンの時も適用可能。<br>
+              他PCに使用する場合、ノウハウ数に限らず［バイタル］を－1する。
+            </div>
+          </div>
+
+          <div class="task-explain-item">
+            <strong>クリア</strong>
+            <div class="indent-block">
+              このタスクを成功したときに得られる報酬。
+            </div>
+          </div>
+
+          <div class="task-explain-item">
+            <strong>影響</strong>
+            <div class="indent-block">
+              このタスクが、現場に存在するときに起きる悪影響のこと。<br>
+              影響には〈アタック〉と〈フィールド〉の2種類が存在する。<br>
+              〈アタック〉：タスクキルフェイズのPCのターンが終わったあとに実行。<br>
+              〈フィールド〉：そのタスクが現場に存在する限り、すべてのPCに影響を及ぼす。<br>
+              <div class="indent-block">
+                ただし、この〈フィールド〉の効果は「タスクキルフェイズ中」にのみ影響する。<br>
+                ※タスクキルフェイズについては「ゲームの流れ」で説明。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 割り込みタスク -->
+    <div class="rule-section">
+      <div class="rule-heading">「割り込みタスク」　オレンジのカード！</div>
+      <div class="indent-block" style="margin-bottom:10px;">
+        割り込んでくる仕事のこと。<br>
+        セッション中に、様々なタイミングでメインタスクの邪魔をしてくる。<br>
+        このタスクをすべて解決をする必要はないが、存在するだけで悪影響をもたらす。<br>
+        また、割り込みタスクは同時に「参加PL」の数までしか存在できない。<br>
+        処理方法はメインタスクと同じ、もちろんターン消費する。
+      </div>
+
+      <div class="task-visual-row">
+        <div class="tcard tcard-orange">
+          <div class="tcard-header">
+            <div class="tcard-top-badge">Lv.1</div>
+            <div class="tcard-top-title">使い方がわからない</div>
+          </div>
+          <div class="tcard-row">
+            <div class="tcard-lbl">ノウハウ区分</div>
+            <div class="tcard-val">テクニック／ブレイン</div>
+          </div>
+          <div class="tcard-row">
+            <div class="tcard-lbl">判定種別</div>
+            <div class="tcard-val">トータル：10</div>
+          </div>
+          <div class="tcard-row">
+            <div class="tcard-lbl">有効ノウハウ</div>
+            <div class="tcard-val">
+              <div class="tcard-kh-grid">
+                <span>ツンデレ</span><span>愛嬌</span>
+                <span>手際</span><span>乗り物</span>
+              </div>
+            </div>
+          </div>
+          <div class="tcard-row">
+            <div class="tcard-lbl">クリア</div>
+            <div class="tcard-val">クリアPCの［予算］を＋3する。</div>
+          </div>
+          <div class="tcard-row" style="border-bottom:none;">
+            <div class="tcard-lbl">影響<br>＜フィールド＞</div>
+            <div class="tcard-val">コミュニケートでの判定を<br>－2Dする。</div>
+          </div>
+          <div class="tcard-flavor">良いですか……みんなわからないのを、<br>調べて使ってるだけなんですよ。</div>
+        </div>
+
+        <div class="task-explain-box" style="padding-top:10px;">
+          Lv.1～3まであるよ！<br>
+          Lv.1は簡単、Lv.3は難しい。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 固定タスクタブ -->
+  <div id="tab-fixed" class="tab-panel">
+    <div class="sheet-title">「固定タスク」</div>
+
+    <div class="indent-block" style="margin-bottom:14px; line-height:1.75;">
+      タスクと名前がついていますが、PCに有利に働く。<br>
+      「予算獲得申請」と「部内鼓舞」の2種類。<br>
+      固定タスクの2枚はゲーム開始時から常に存在。<br>
+      タスクキルフェイズであれば、PCはターンを消費し、判定を試みることができる。<br>
+      固定タスクは、クリアしたとしても現場から取り除かれない。
+    </div>
+
+    <div class="task-visual-row fixed-cards-row">
+      <!-- 固定：予算申請 -->
+      <div class="tcard tcard-blue">
+        <div class="tcard-header">
+          <div class="tcard-top-badge">固定</div>
+          <div class="tcard-top-title">予算申請</div>
+        </div>
+        <div class="tcard-row">
+          <div class="tcard-lbl">ノウハウ区分</div>
+          <div class="tcard-val">テクニック／ブレイン</div>
+        </div>
+        <div class="tcard-row">
+          <div class="tcard-lbl">判定種別</div>
+          <div class="tcard-val">トータル：9</div>
+        </div>
+        <div class="tcard-row tcard-row-kh">
+          <div class="tcard-lbl">有効ノウハウ</div>
+          <div class="tcard-val">このタスクで判定を行うたびに<br>任意のノウハウを1つ選択できる。</div>
+        </div>
+        <div class="tcard-row tcard-row-clear">
+          <div class="tcard-lbl">クリア</div>
+          <div class="tcard-val">全員の［予算］を＋1する。</div>
+        </div>
+        <div class="tcard-row tcard-row-effect" style="border-bottom:none;">
+          <div class="tcard-lbl">影響<br>＜フィールド＞</div>
+          <div class="tcard-val">出目の合計が20以上のとき<br>更に全員の［予算］を＋1する。</div>
+        </div>
+        <div class="tcard-flavor">どうやって予算が必要なことをわからせるか……。</div>
+      </div>
+
+      <!-- 固定：部内鼓舞 -->
+      <div class="tcard tcard-blue">
+        <div class="tcard-header">
+          <div class="tcard-top-badge">固定</div>
+          <div class="tcard-top-title">部内鼓舞</div>
+        </div>
+        <div class="tcard-row">
+          <div class="tcard-lbl">ノウハウ区分</div>
+          <div class="tcard-val">コミュニケート</div>
+        </div>
+        <div class="tcard-row">
+          <div class="tcard-lbl">判定種別</div>
+          <div class="tcard-val">トータル：10</div>
+        </div>
+        <div class="tcard-row tcard-row-kh">
+          <div class="tcard-lbl">有効ノウハウ</div>
+          <div class="tcard-val">このタスクへ判定を行う度に<br>任意のノウハウを1つ選択できる。</div>
+        </div>
+        <div class="tcard-row tcard-row-clear">
+          <div class="tcard-lbl">クリア</div>
+          <div class="tcard-val">［士気］を＋1する。</div>
+        </div>
+        <div class="tcard-row tcard-row-effect" style="border-bottom:none;">
+          <div class="tcard-lbl">影響<br>＜フィールド＞</div>
+          <div class="tcard-val">出目の合計が 24 以上のとき<br>更に［士気］を＋1する。</div>
+        </div>
+        <div class="tcard-flavor">皆の心が折れかけている……！<br>どうにかして元気づけなくては……！</div>
+      </div>
+    </div>
+
+    <div class="rule-section">
+      <div class="rule-heading">影響〈フィールド〉を適用</div>
+      <div class="indent-block" style="line-height:1.75;">
+        出目の合計が20以上 → PC全員の［予算］を＋1<br>
+        出目の合計が24以上 → 現在の［士気］を＋1
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. ゲームの流れタブ -->
+  <div id="tab-flow" class="tab-panel">
+    <div class="sheet-title">ゲームの流れ</div>
+    <p style="margin-bottom:10px;">以下の①～③のフェイズを順に実行することを1サイクルと定義する。</p>
+
+    <div class="flow-cycle-box">
+      <div class="flow-phase">
+        <div class="flow-phase-title">①タスクキルフェイズ</div>
+        <div class="flow-field-note">影響〈フィールド〉を適用（トラブルフェイズには適用しない）</div>
+        <div class="indent-block">
+          <strong>・PCたちのターン</strong>
+          <div class="indent-block">
+            1. PCがどのタスクカードをクリアするか宣言<br>
+            2. タスクカードに記載されている判定方法に従って判定
+          </div>
+          <strong>・タスク（GM）のターン</strong>
+          <div class="indent-block">
+            1. 影響〈アタック〉を適用<br>
+            2. 影響〈フィールド〉のタスクカードを追加
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-phase">
+        <div class="flow-phase-title">②トラブルフェイズ</div>
+        <div class="indent-block">
+          <strong>・PCたちのターン</strong>
+          <div class="indent-block">
+            1. トラブルチェック：PCが全員2Dを振る（<span style="color:#c53030; font-weight:bold;">このグループ分けでクリファンは適用しない</span>）
+            <div class="indent-block">
+              その合計値が現在の［士気］以下であれば成功<br>
+              反対に、現在の［士気］より大きいのであれば失敗
+            </div>
+            2. 成功と失敗に分けてペア／ソロを作る
+            <div class="indent-block">
+              成功したPCは成功したPC同士、失敗したPCは失敗したPC同士でペア／ソロを作る。<br>
+              失敗したPCが3人などであれば、出目の最も低いPCをソロとして扱う。
+            </div>
+            3. トラブルイベントを適用する。
+            <div class="indent-block">
+              「GOOD／ペア」「BAD／ペア」「GOOD／ソロ」「BAD／ソロ」を用意している。
+            </div>
+          </div>
+          <strong>・クソ上司（GM）のターン</strong>
+          <div class="indent-block">
+            1. GMは｛1D＋現在の［士気］＋トラブルチェックに成功したPC数｝でダイスを振る
+            <div class="indent-block">
+              例えば、現在の［士気］が4、成功したPCが1名だったら、1D＋5になる。<br>
+              値を算出したら、「上司の余計なこと表」を参照して処理を行う。<br>
+              （GMはこの時、割り込みタスクが上限いっぱいかどうかを確認する！）
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-phase">
+        <div class="flow-phase-title">③売店フェイズ</div>
+        <div class="indent-block">
+          予算が許す限り、アイテムを自由に購入可能。<br>
+          アイテムは同時に一つしか所持できない。<br>
+          即時消費は可能だが、1フェイズにつき1人1つまでしか購入できない。
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-section" style="line-height:1.75;">
+      1サイクル終了すると［納期］が1減少する。<br>
+      ［納期］が0になった次の、タスクキルフェイズ終了時までセッションを行う。
+    </div>
+
+    <div class="rule-section">
+      <div class="rule-heading">◆ゲームの勝利条件</div>
+      <div class="indent-block">現場シートに存在する"メインタスク"をすべてクリアすること。</div>
+    </div>
+
+    <div class="rule-section">
+      <div class="rule-heading">◆ゲームの敗北条件</div>
+      <div class="indent-block" style="line-height:1.75;">
+        セッションの途中で、以下の3つの条件のうち、いずれか1つを満たしてしまうと敗北となる。<br>
+        ①全員が［気絶］状態になる。<br>
+        ②［士気］が0以下になる。<br>
+        ③［納期］が0になった次の、タスクキルフェイズ終了時までにメインタスクが全てクリアされていない。
+      </div>
+    </div>
+
+    <div class="rule-section">
+      <div class="rule-heading">◆クリティカル</div>
+      <div class="indent-block" style="line-height:1.75;">
+        ダイスを振った際、ダイスの数に限らずすべての出目が「6」だったときに発生する。<br>
+        ただし、トラブルフェイズのトラブルチェック時には適用しない。<br>
+        クリティカルはダイスの出目を操作する前の結果のみ適用。<br>
+        出目を操作し、すべて「6」に変更してもクリティカルとしては扱わない。<br>
+        クリティカルは、その判定を自動成功させるものではない。
+      </div>
+    </div>
+
+    <div class="rule-section">
+      <div class="rule-heading">◆ファンブル</div>
+      <div class="indent-block" style="line-height:1.75;">
+        ダイスを振った際、ダイスの数に限らずすべての出目が「1」だったときに発生する。<br>
+        ただし、トラブルフェイズのトラブルチェック時には適用しない。<br>
+        ファンブルはダイスの出目を操作する前の結果のみ適用。<br>
+        すべて「1」だった後に出目を操作してもファンブルとして扱われる。<br>
+        ファンブルは、その判定を自動失敗させるものではない。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 下部固定コピーバー -->
+<div class="floating-bar">
+  <div class="floating-inner">
+    <button class="btn btn-green" type="button" onclick="copyCcfolia()" style="padding:7px 16px; font-size:13.5px;">
+      📋 ココフォリア駒をコピー
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast">コピーしました！</div>
+
+<script>
+const KNOWHOW_ROWS = [
+  { cat: "テクニック", row: 0, items: ["頑固", "筋肉", "デザイン", "分解"] },
+  { cat: "テクニック", row: 1, items: ["ムードメーカー", "器用", "重機", "乗り物"] },
+  { cat: "テクニック", row: 2, items: ["照れ屋", "手際", "爆弾", "道具"] },
+  { cat: "ブレイン", row: 0, items: ["クール", "ガジェット", "詭弁", "医療"] },
+  { cat: "ブレイン", row: 1, items: ["ツンデレ", "眼鏡", "法律", "物理学"] },
+  { cat: "ブレイン", row: 2, items: ["神経質", "科学", "数学", "心理学"] },
+  { cat: "コミュニケート", row: 0, items: ["イケメン", "陽気な黒人", "音楽", "おしゃれ"] },
+  { cat: "コミュニケート", row: 1, items: ["紳士", "話術", "芸術", "料理"] },
+  { cat: "コミュニケート", row: 2, items: ["ポンコツ", "綺麗好き", "愛嬌", "語学堪能"] }
+];
+
+const JOB_DEFAULTS = {
+  "エンジニア": { "3": [8, 3], "4": [7, 1], "5": [4, 1] },
+  "サポーター": { "3": [7, 4], "4": [6, 2], "5": [3, 2] },
+  "オペレーター": { "3": [6, 5], "4": [5, 3], "5": [2, 3] },
+  "サイエンティスト": { "3": [5, 6], "4": [4, 4], "5": [1, 4] },
+  "マネージャー": { "5": [3, 5] }
+};
+
+const JOB_SKILLS = [
+  // エンジニア（6個）
+  { job: "エンジニア", name: "【最新鋭】", cost: "バイタル-2", cond: "テクニック", timing: "判定前", target: "自身", effect: "判定を行う前に、発動できる。その判定で、+2Dする。" },
+  { job: "エンジニア", name: "【ツールマスター】", cost: "バイタル-2", cond: "テクニック／ブレイン", timing: "判定中", target: "自身／他PC", effect: "自身、もしくは他PCの判定中、出目を確認した後に発動できる。その判定で「1、2、3」のいずれかのダイスを1つ追加する。" },
+  { job: "エンジニア", name: "【熟練の技】", cost: "バイタル-2", cond: "セット", timing: "判定中", target: "自身", effect: "判定中、出目を確認した後に発動できる。自身の奇数のダイスを選択し、任意の偶数に変更する（最大2つまで）。" },
+  { job: "エンジニア", name: "【テクニカル・サポート】", cost: "バイタル-2", cond: "なし", timing: "判定中", target: "他PC", effect: "他PCの判定中、出目を確認した後に発動できる。任意のダイスを1つ選択し、その出目を「+1～3」する。" },
+  { job: "エンジニア", name: "【使いやすくする】", cost: "バイタル-2", cond: "セット", timing: "判定中", target: "自身／他PC", effect: "自身、もしくは他PCの判定中、出目を確認した後に発動できる。任意のダイスを1つ選択し、その出目を「-1～3」する。" },
+  { job: "エンジニア", name: "【クリエイター】", cost: "バイタル-2", cond: "テクニック", timing: "判定中", target: "自身／他PC", effect: "自身、もしくは他PCの判定中、出目を確認した後に発動できる。5～6の出目のダイスを任意の値に変更する。（最大2つまで）" },
+
+  // サポーター（6個）
+  { job: "サポーター", name: "【バイタル・ケア】", cost: "バイタル-1 予算-1", cond: "なし", timing: "任意", target: "他PC", effect: "他PCを1人選択する。そのPCのバイタルを「+3」する。" },
+  { job: "サポーター", name: "【根回し】", cost: "予算-1", cond: "トータル", timing: "判定前", target: "他PC", effect: "他PCが判定を行う前に、発動できる。その判定で、+2Dする。" },
+  { job: "サポーター", name: "【アイドル・ライブ】", cost: "バイタル-2", cond: "サイクル1回", timing: "任意", target: "全PC", effect: "1サイクルに1回、発動できる。士気が上昇したときに、さらに士気を+1する。" },
+  { job: "サポーター", name: "【はっぴぃ☆しゃわー】", cost: "バイタル-4 予算-1", cond: "なし", timing: "任意", target: "他PC", effect: "任意のタイミングで発動できる。自身以外のPC全員を対象に、次の①②の効果を両方適用する。①「病気」の状態異常を治す。②「徹夜」を「1」減少させる。" },
+  { job: "サポーター", name: "【相槌の天才】", cost: "バイタル-2", cond: "コミュニケート", timing: "判定前", target: "自身", effect: "判定を行う前に、発動できる。その判定で、+2Dする。" },
+  { job: "サポーター", name: "【大丈夫だからね】", cost: "バイタル-1", cond: "士気4以上", timing: "判定中", target: "他PC", effect: "他PCの判定中、出目を確認した後に発動できる。任意のダイスを選択し、振り直す。" },
+
+  // オペレーター（6個）
+  { job: "オペレーター", name: "【ドキュメントプロ】", cost: "バイタル-2", cond: "ブレイン", timing: "判定前", target: "自身", effect: "判定を行う前に、発動できる。その判定で、+2Dする。" },
+  { job: "オペレーター", name: "【微修正】", cost: "バイタル-2", cond: "なし", timing: "判定中", target: "他PC", effect: "他PCの判定中、出目を確認した後に発動できる。任意のダイスを1つ選択し、その出目を±1する。" },
+  { job: "オペレーター", name: "【資材調達】", cost: "予算-1", cond: "なし", timing: "判定中", target: "自身／他PC", effect: "自身、もしくは他PCの判定中、出目を確認した後に発動できる。その判定のダイスを+1Dする。" },
+  { job: "オペレーター", name: "【予算改ざん】", cost: "バイタル-2", cond: "士気4以上", timing: "判定後", target: "他PC", effect: "自身が予算を獲得した場合、発動できる。自身以外のPC全員の予算を+1する（【予算改ざん】により、予算を獲得した場合、発動できない）。" },
+  { job: "オペレーター", name: "【カヴァー・オペレート】", cost: "バイタル-1", cond: "士気4以上", timing: "判定中", target: "他PC", effect: "他PCの判定中、出目を確認した後に発動できる。そのPCの判定に、「3」の出目のダイスを追加する。" },
+  { job: "オペレーター", name: "【アフターケア】", cost: "バイタル-1 予算-1", cond: "テクニック／コミュニケート", timing: "判定中", target: "他PC", effect: "他PCの判定の出目を確認した後に発動できる。「1～2」の出目のダイスを「4」に変更できる。（最大2つまで）" },
+
+  // サイエンティスト（6個）
+  { job: "サイエンティスト", name: "【パソコン、ちょっとわかる】", cost: "予算-1", cond: "テクニック／ブレイン", timing: "判定中", target: "自身／他PC", effect: "自身、もしくは他PCの判定中、出目を確認した後に発動できる。「2、3」のいずれかの出目のダイスを1つ追加する。" },
+  { job: "サイエンティスト", name: "【チューン・アップ】", cost: "バイタル-1 予算-1", cond: "テクニック／ブレイン", timing: "判定中", target: "自身／他PC", effect: "自身、もしくは他PCの判定中、出目を確認した後に発動できる。任意のダイスを1つ選択し、その出目を「5、6」のいずれかに変更できる。" },
+  { job: "サイエンティスト", name: "【コピー・アンド・ペースト】", cost: "バイタル-1 予算-1", cond: "セット", timing: "判定中", target: "自身／他PC", effect: "自身、もしくは他PCが判定を確認した後発動できる。任意のダイスを1つ選択し、その出目と同じダイスを2つ追加する。" },
+  { job: "サイエンティスト", name: "【オーバード・ブースト】", cost: "バイタル-3 予算-3", cond: "テクニック／ブレイン", timing: "判定前", target: "自身／他PC", effect: "判定を行う前に、発動を宣言できる。その判定で、+4Dする。" },
+  { job: "サイエンティスト", name: "【大丈夫な人体改造】", cost: "バイタル-1 予算-1", cond: "なし", timing: "判定前", target: "他PC", effect: "任意のPCのターン開始時、判定を行う前に、発動できる。そのPCはそのサイクルのタスクキルフェイズの間、タスクの「フィールド」効果を受けず、「病気」「気絶」による影響も受けない。ターン終了後、そのPCは1Dを振る。その出目が「1」の場合、ファンブル表を振る。" },
+  { job: "サイエンティスト", name: "【マジカル・カスタム】", cost: "予算-2", cond: "テクニック／ブレイン", timing: "任意", target: "自身／他PC", effect: "自身、もしくは他PCが判定の出目を確認した後発動できる。「5、6」いずれかのダイスを1つ取り除く。その後、任意のダイスを好きなだけ選択し、それらの出目を「+1」する。" },
+
+  // マネージャー（8個）
+  { job: "マネージャー", name: "【汚れた処世術】", cost: "バイタル-1 予算-2", cond: "なし", timing: "判定前", target: "自身／他PC", effect: "判定を行う前に、発動できる。「6」の出目のダイスを1つ追加する。" },
+  { job: "マネージャー", name: "【かばう】", cost: "予算-1", cond: "なし", timing: "任意", target: "他PC", effect: "任意タイミングで発動できる。他PCがスキルを発動する時、そのスキルに必要なコストを、自分が全て代わりに支払う。（全てを払えない場合、このスキルは発動できない）" },
+  { job: "マネージャー", name: "【今夜はおごりだ】", cost: "予算-3", cond: "なし", timing: "任意", target: "全PC", effect: "判定後、サイクル中1度だけ発動できる。士気を「+1」し、PC全員のバイタルを「+1」する。" },
+  { job: "マネージャー", name: "【経験済みの危機】", cost: "バイタル-3 予算-3", cond: "※", timing: "判定前", target: "自身／他PC", effect: "判定中、出目を確認した後に発動できる。任意のダイスを好きなだけ選択し、それらのダイスを振りなおす。このスキルは「有効ノウハウ」に自身のノウハウが記載されている数だけ行うことができる。このスキルは他PCにも使用できるが、他PCに使用するときのみ［バイタル］を－1する。" },
+  { job: "マネージャー", name: "【それだけは許さない】", cost: "徹夜+1", cond: "セッション1回", timing: "任意", target: "全PC", effect: "セッション中に1度だけ、割り込みタスクが発生した時に発動できる。そのタスクは消滅する。この時スキルの対象となったタスクの〈影響〉の効果は適用されず、タスクのクリア扱いとならない。（クリア報酬は獲得できない）" },
+  { job: "マネージャー", name: "【高給取り】", cost: "なし", cond: "なし", timing: "なし", target: "自身", effect: "タスクキルフェイズ終了時、自身の予算を+2する。" },
+  { job: "マネージャー", name: "【その場しのぎの達人】", cost: "徹夜+1", cond: "サイクル1回", timing: "任意", target: "全PC", effect: "サイクル中1度だけ発動できる。「影響：フィールド」のタスクを1つ選択する。発動したサイクル中、そのタスクの影響を無効にする。" },
+  { job: "マネージャー", name: "【火事場のリーダーシップ】", cost: "バイタル-2", cond: "なし", timing: "なし", target: "自身／他PC", effect: "ファンブル表と欠員表を振るとき、代わりにクリティカル表を振る。" }
+];
+
+const STORAGE_KEY = "nerenai_trpg_excel_style_v2";
+
+let state = { activeId: null, characters: [] };
+let latestCcfoliaJson = "";
+let activeSkillFilterJob = "エンジニア";
+
+function createDefaultChar(name = "キャラ1") {
+  return {
+    id: "char_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    pl: "",
+    name: name,
+    kana: "",
+    age: "",
+    gender: "",
+    job: "",
+    playerCount: "",
+    vital: "",
+    budget: "",
+    history: "",
+    reason: "",
+    memo: "",
+    imageUrl: "",
+    allNight: 0,
+    faint: 0,
+    sick: 0,
+    knowhows: [],
+    skills: ["", ""]
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.characters) && parsed.characters.length > 0) {
+        state = parsed;
+        return;
+      }
+    }
+  } catch (e) {}
+  const first = createDefaultChar("キャラ1");
+  state = { activeId: first.id, characters: [first] };
+  saveState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast("保存容量の上限を超えたため一部データが保存できませんでした");
+  }
+}
+
+function getActiveChar() {
+  return state.characters.find(c => c.id === state.activeId) || state.characters[0];
+}
+
+function renderCharSelect() {
+  const sel = document.getElementById("charSelect");
+  sel.innerHTML = "";
+  state.characters.forEach((c, idx) => {
+    const opt = document.createElement("option");
+    opt.value = c.id;
+    const labelName = c.name.trim() || `キャラ${idx + 1}`;
+    opt.textContent = c.job ? `${labelName}（${c.job}）` : labelName;
+    if (c.id === state.activeId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+document.getElementById("charSelect").addEventListener("change", (e) => {
+  state.activeId = e.target.value;
+  saveState();
+  renderCharacterForm();
+});
+
+function createNewCharacter() {
+  const num = state.characters.length + 1;
+  const c = createDefaultChar(`キャラ${num}`);
+  state.characters.push(c);
+  state.activeId = c.id;
+  saveState();
+  renderCharSelect();
+  renderCharacterForm();
+  showToast(`「${c.name}」を追加しました`);
+}
+
+function duplicateCharacter() {
+  const current = getActiveChar();
+  const copy = JSON.parse(JSON.stringify(current));
+  copy.id = "char_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  copy.name = (current.name || "キャラ") + " コピー";
+  state.characters.push(copy);
+  state.activeId = copy.id;
+  saveState();
+  renderCharSelect();
+  renderCharacterForm();
+  showToast("複製しました");
+}
+
+function deleteCharacter() {
+  if (state.characters.length <= 1) {
+    showToast("最後の1データは削除できません");
+    return;
+  }
+  const current = getActiveChar();
+  state.characters = state.characters.filter(c => c.id !== current.id);
+  state.activeId = state.characters[0].id;
+  saveState();
+  renderCharSelect();
+  renderCharacterForm();
+  showToast("削除しました");
+}
+
+// キャラクター画像アップロード・表示・削除
+document.getElementById("charImageInput").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 600;
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const c = getActiveChar();
+      c.imageUrl = canvas.toDataURL("image/png");
+      saveState();
+      renderCharacterImage();
+      showToast("画像をアップロードしました");
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = "";
+});
+
+function clearCharacterImage() {
+  const c = getActiveChar();
+  c.imageUrl = "";
+  saveState();
+  renderCharacterImage();
+  showToast("画像を削除しました");
+}
+
+function renderCharacterImage() {
+  const c = getActiveChar();
+  const imgEl = document.getElementById("charImagePreview");
+  const phEl = document.getElementById("charImagePlaceholder");
+  const delBtn = document.getElementById("clearCharImageBtn");
+
+  if (c.imageUrl) {
+    imgEl.src = c.imageUrl;
+    imgEl.style.display = "block";
+    phEl.style.display = "none";
+    delBtn.style.display = "inline-block";
+  } else {
+    imgEl.src = "";
+    imgEl.style.display = "none";
+    phEl.style.display = "block";
+    delBtn.style.display = "none";
+  }
+}
+
+// ノウハウ表描画
+function renderKnowhowTable() {
+  const table = document.getElementById("knowhowTable");
+  const c = getActiveChar();
+  table.innerHTML = "";
+
+  const counts = {
+    "テクニック": KNOWHOW_ROWS.filter(r => r.cat === "テクニック").flatMap(r => r.items).filter(i => c.knowhows.includes(i)).length,
+    "ブレイン": KNOWHOW_ROWS.filter(r => r.cat === "ブレイン").flatMap(r => r.items).filter(i => c.knowhows.includes(i)).length,
+    "コミュニケート": KNOWHOW_ROWS.filter(r => r.cat === "コミュニケート").flatMap(r => r.items).filter(i => c.knowhows.includes(i)).length
+  };
+
+  KNOWHOW_ROWS.forEach((rowObj) => {
+    const tr = document.createElement("tr");
+    if (rowObj.row === 0) tr.classList.add("block-top");
+    if (rowObj.row === 2) tr.classList.add("block-bottom");
+
+    if (rowObj.row === 0) {
+      const catTd = document.createElement("td");
+      catTd.className = "kh-cat";
+      catTd.rowSpan = 3;
+      catTd.textContent = rowObj.cat;
+      tr.appendChild(catTd);
+    }
+
+    rowObj.items.forEach(item => {
+      const td = document.createElement("td");
+      td.className = "kh-cell" + (c.knowhows.includes(item) ? " selected" : "");
+      td.textContent = item;
+      td.onclick = () => toggleKnowhow(item);
+      tr.appendChild(td);
+    });
+
+    if (rowObj.row === 0) {
+      const cntTd = document.createElement("td");
+      cntTd.className = "kh-count-cell";
+      cntTd.rowSpan = 3;
+      cntTd.textContent = counts[rowObj.cat];
+      tr.appendChild(cntTd);
+    }
+
+    table.appendChild(tr);
+  });
+
+  fitKnowhowText();
+}
+
+// セル幅に合わせてノウハウ文字（36個）をExcel表同様にスッキリ統一表示
+function fitKnowhowText() {
+  const cells = Array.from(document.querySelectorAll("#knowhowTable .kh-cell"));
+  if (cells.length === 0) return;
+
+  const baseSize = 13.5;
+  cells.forEach(td => {
+    td.style.fontSize = baseSize + "px";
+  });
+
+  const sampleTd = cells[0];
+  const maxWidth = sampleTd.clientWidth - 4;
+  if (maxWidth <= 0) return;
+
+  let unifiedSize = baseSize;
+  while (unifiedSize > 10) {
+    const overflow = cells.some(td => td.scrollWidth > maxWidth);
+    if (!overflow) break;
+    unifiedSize -= 0.5;
+    cells.forEach(td => {
+      td.style.fontSize = unifiedSize + "px";
+    });
+  }
+}
+
+window.addEventListener("resize", fitKnowhowText);
+
+function toggleKnowhow(item) {
+  const c = getActiveChar();
+  const idx = c.knowhows.indexOf(item);
+  if (idx >= 0) {
+    c.knowhows.splice(idx, 1);
+  } else {
+    c.knowhows.push(item);
+  }
+  saveState();
+  renderKnowhowTable();
+  updateCalculatedDisplays();
+}
+
+function getOrderedSelectedKnowhows(c) {
+  const ordered = [];
+  KNOWHOW_ROWS.forEach(r => {
+    r.items.forEach(item => {
+      if (c.knowhows.includes(item)) ordered.push(item);
+    });
+  });
+  return ordered;
+}
+
+// スキルテーブル描画（選択中のジョブに対応するスキルのみプルダウンに表示）
+function renderSkillTableRows() {
+  const tbody = document.getElementById("skillTableBody");
+  while (tbody.rows.length > 2) {
+    tbody.deleteRow(2);
+  }
+
+  const c = getActiveChar();
+  const availableSkills = c.job
+    ? JOB_SKILLS.filter(sk => sk.job === c.job)
+    : JOB_SKILLS;
+
+  c.skills.forEach((selectedName, idx) => {
+    const tr = document.createElement("tr");
+    tr.className = "skill-row-slot";
+
+    const tdName = document.createElement("td");
+    tdName.className = "skill-name-cell";
+
+    const sel = document.createElement("select");
+    sel.className = "skill-select";
+    const emptyOpt = document.createElement("option");
+    emptyOpt.value = "";
+    emptyOpt.textContent = "";
+    sel.appendChild(emptyOpt);
+
+    availableSkills.forEach(sk => {
+      const opt = document.createElement("option");
+      opt.value = sk.name;
+      opt.textContent = sk.name;
+      if (sk.name === selectedName) opt.selected = true;
+      sel.appendChild(opt);
+    });
+
+    sel.onchange = (e) => {
+      c.skills[idx] = e.target.value;
+      saveState();
+      renderSkillTableRows();
+      updateCalculatedDisplays();
+    };
+    tdName.appendChild(sel);
+
+    const skObj = availableSkills.find(s => s.name === selectedName);
+
+    const tdCost = document.createElement("td");
+    tdCost.className = "skill-cost-cell";
+    tdCost.textContent = skObj ? skObj.cost : "";
+
+    const tdCond = document.createElement("td");
+    tdCond.className = "skill-cond-cell";
+    tdCond.textContent = skObj ? skObj.cond : "";
+
+    const tdTime = document.createElement("td");
+    tdTime.className = "skill-time-cell";
+    tdTime.textContent = skObj ? skObj.timing : "";
+
+    const tdTarg = document.createElement("td");
+    tdTarg.className = "skill-targ-cell";
+    tdTarg.textContent = skObj ? skObj.target : "";
+
+    const tdEff = document.createElement("td");
+    tdEff.className = "skill-eff-cell";
+    tdEff.textContent = skObj ? skObj.effect : "";
+
+    tr.appendChild(tdName);
+    tr.appendChild(tdCost);
+    tr.appendChild(tdCond);
+    tr.appendChild(tdTime);
+    tr.appendChild(tdTarg);
+    tr.appendChild(tdEff);
+    tbody.appendChild(tr);
+  });
+}
+
+function addSkillRow() {
+  const c = getActiveChar();
+  c.skills.push("");
+  saveState();
+  renderSkillTableRows();
+}
+
+function tryAutoFillVitalBudget() {
+  const c = getActiveChar();
+  if (c.job && c.playerCount) {
+    const pair = JOB_DEFAULTS[c.job]?.[c.playerCount];
+    if (pair) {
+      c.vital = pair[0];
+      c.budget = pair[1];
+      document.getElementById("stVital").value = c.vital;
+      document.getElementById("stBudget").value = c.budget;
+    } else if (c.job === "マネージャー" && c.playerCount !== "5") {
+      showToast("※マネージャーは5人プレイ専用ジョブです");
+    }
+  }
+}
+
+function renderCharacterForm() {
+  const c = getActiveChar();
+  document.getElementById("charPl").value = c.pl || "";
+  document.getElementById("charName").value = c.name || "";
+  document.getElementById("charKana").value = c.kana || "";
+  document.getElementById("charAge").value = c.age || "";
+  document.getElementById("charGender").value = c.gender || "";
+  document.getElementById("charJob").value = c.job || "";
+  document.getElementById("playerCount").value = c.playerCount || "";
+  document.getElementById("stVital").value = c.vital !== "" ? c.vital : "";
+  document.getElementById("stBudget").value = c.budget !== "" ? c.budget : "";
+  document.getElementById("charHistory").value = c.history || "";
+  document.getElementById("charReason").value = c.reason || "";
+  document.getElementById("charMemo").value = c.memo || "";
+
+  renderCharacterImage();
+  renderKnowhowTable();
+  renderSkillTableRows();
+  updateCalculatedDisplays();
+}
+
+function updateCalculatedDisplays() {
+  const c = getActiveChar();
+  const techCount = KNOWHOW_ROWS.filter(r => r.cat === "テクニック").flatMap(r => r.items).filter(i => c.knowhows.includes(i)).length;
+  const brainCount = KNOWHOW_ROWS.filter(r => r.cat === "ブレイン").flatMap(r => r.items).filter(i => c.knowhows.includes(i)).length;
+  const commCount = KNOWHOW_ROWS.filter(r => r.cat === "コミュニケート").flatMap(r => r.items).filter(i => c.knowhows.includes(i)).length;
+  const totalCount = techCount + brainCount + commCount;
+
+  const orderedKh = getOrderedSelectedKnowhows(c);
+  const khJoined = orderedKh.join("／");
+
+  document.getElementById("khListText").textContent = khJoined || "なし";
+
+  const badges = [];
+  badges.push({
+    ok: totalCount === 6,
+    text: totalCount === 6 ? "✓ 合計6個" : `合計${totalCount}/6個`
+  });
+  const minOne = techCount >= 1 && brainCount >= 1 && commCount >= 1;
+  badges.push({
+    ok: minOne,
+    text: minOne ? "✓ 各区分1個以上" : "各区分1個以上"
+  });
+
+  if (c.job) {
+    let jobOk = false;
+    let label = "";
+    if (c.job === "エンジニア") { jobOk = techCount >= 3; label = "エンジニア条件"; }
+    else if (c.job === "サポーター") { jobOk = commCount >= 3; label = "サポーター条件"; }
+    else if (c.job === "オペレーター") { jobOk = brainCount >= 3 || commCount >= 3; label = "オペレーター条件"; }
+    else if (c.job === "サイエンティスト") { jobOk = brainCount >= 3; label = "サイエンティスト条件"; }
+    else if (c.job === "マネージャー") { jobOk = techCount === 2 && brainCount === 2 && commCount === 2; label = "マネージャー条件"; }
+    badges.push({ ok: jobOk, text: (jobOk ? "✓ " : "× ") + label });
+  }
+
+  document.getElementById("validationBadges").innerHTML = badges
+    .map(b => `<span class="badge ${b.ok ? "badge-ok" : "badge-ng"}">${b.text}</span>`)
+    .join("");
+
+  const selectedSkillNames = c.skills.filter(s => s && s.trim() !== "");
+  const skillLine2 = selectedSkillNames.length > 0 ? selectedSkillNames.join("　") : "";
+
+  const memoLines = [
+    `◆${c.job || "未設定"}`,
+    `テクニック${techCount}／ブレイン${brainCount}／コミュニケート${commCount}`,
+    khJoined,
+    "",
+    "【ノウハウ流用】　【徹夜作業】"
+  ];
+  if (skillLine2) memoLines.push(skillLine2);
+
+  const vitalVal = Number(c.vital) || 0;
+  const budgetVal = Number(c.budget) || 0;
+
+  const ccfoliaObj = {
+    kind: "character",
+    data: {
+      name: c.name || "",
+      status: [
+        { label: "バイタル", value: vitalVal, max: 10 },
+        { label: "予算", value: budgetVal, max: 10 },
+        { label: "徹夜", value: Number(c.allNight) || 0, max: 3 },
+        { label: "気絶", value: Number(c.faint) || 0, max: 1 },
+        { label: "病気", value: Number(c.sick) || 0, max: 1 }
+      ],
+      memo: memoLines.join("\r\n")
+    }
+  };
+
+  latestCcfoliaJson = JSON.stringify(ccfoliaObj);
+}
+
+[
+  "charPl", "charName", "charKana", "charAge", "charGender",
+  "charJob", "playerCount", "stVital", "stBudget",
+  "charHistory", "charReason", "charMemo"
+].forEach(id => {
+  const el = document.getElementById(id);
+  const eventType = el.tagName === "SELECT" ? "change" : "input";
+  el.addEventListener(eventType, () => {
+    const c = getActiveChar();
+    c.pl = document.getElementById("charPl").value;
+    c.name = document.getElementById("charName").value;
+    c.kana = document.getElementById("charKana").value;
+    c.age = document.getElementById("charAge").value;
+    c.gender = document.getElementById("charGender").value;
+    c.job = document.getElementById("charJob").value;
+    c.playerCount = document.getElementById("playerCount").value;
+
+    if (id === "charJob") {
+      const validNames = JOB_SKILLS.filter(s => s.job === c.job).map(s => s.name);
+      c.skills = c.skills.map(s => (validNames.includes(s) ? s : ""));
+      tryAutoFillVitalBudget();
+      renderSkillTableRows();
+    } else if (id === "playerCount") {
+      tryAutoFillVitalBudget();
+    } else {
+      c.vital = document.getElementById("stVital").value;
+      c.budget = document.getElementById("stBudget").value;
+    }
+
+    c.history = document.getElementById("charHistory").value;
+    c.reason = document.getElementById("charReason").value;
+    c.memo = document.getElementById("charMemo").value;
+
+    saveState();
+    renderCharSelect();
+    updateCalculatedDisplays();
+  });
+});
+
+async function copyCcfolia() {
+  updateCalculatedDisplays();
+  const text = latestCcfoliaJson;
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast("ココフォリア駒データをコピーしました！");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast("ココフォリア駒データをコピーしました！");
+  }
+}
+
+// ジョブスキル一覧タブ
+function renderAllSkillsRef() {
+  const container = document.getElementById("allSkillsRefList");
+  if (!container) return;
+  container.innerHTML = "";
+
+  JOB_SKILLS.filter(sk => sk.job === activeSkillFilterJob).forEach(sk => {
+    const item = document.createElement("div");
+    item.className = "skill-excel-item";
+    item.innerHTML = `
+      <div class="skill-excel-title">${sk.name}</div>
+      <div class="skill-excel-table-wrap">
+        <table class="skill-excel-table">
+          <colgroup>
+            <col style="width: 15%;">
+            <col style="width: 17%;">
+            <col style="width: 11%;">
+            <col style="width: 11%;">
+            <col style="width: 46%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>コスト</th>
+              <th>発動条件</th>
+              <th>タイミング</th>
+              <th>対象</th>
+              <th>効果</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="コスト"><span class="cell-val">${sk.cost}</span></td>
+              <td data-label="発動条件"><span class="cell-val">${sk.cond}</span></td>
+              <td data-label="タイミング"><span class="cell-val">${sk.timing}</span></td>
+              <td data-label="対象"><span class="cell-val">${sk.target}</span></td>
+              <td data-label="効果" class="skill-excel-eff"><span class="cell-val">${sk.effect}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+    container.appendChild(item);
+  });
+}
+
+document.querySelectorAll("#jobPillGroup .job-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#jobPillGroup .job-pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeSkillFilterJob = btn.dataset.job;
+    renderAllSkillsRef();
+  });
+});
+
+document.querySelectorAll(".sheet-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".sheet-tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "sheet") {
+      fitKnowhowText();
+    }
+  });
+});
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// 初期化
+loadState();
+renderCharSelect();
+renderCharacterForm();
+renderAllSkillsRef();
+</script>
+</body>
+</html>
