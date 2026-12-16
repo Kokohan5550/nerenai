@@ -221,11 +221,12 @@
 
   .xl-select {
     width: 100%;
+    min-width: 0;
     min-height: 28px;
     border: none;
-    padding: 4px 6px;
+    padding: 4px 4px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12.5px;
     background: #fff;
     color: #000;
     cursor: pointer;
@@ -269,8 +270,34 @@
   }
 
   .profile-table-box {
-    width: 440px;
+    width: 460px;
     max-width: 100%;
+  }
+
+  @media (max-width: 640px) {
+    .profile-table-box {
+      width: 100%;
+    }
+    .profile-table-box colgroup col:nth-child(1) {
+      width: 82px !important;
+    }
+    .profile-table-box colgroup col:nth-child(2) {
+      width: auto !important;
+    }
+    .profile-table-box colgroup col:nth-child(3) {
+      width: 58px !important;
+    }
+    .profile-table-box colgroup col:nth-child(4) {
+      width: 78px !important;
+    }
+    .profile-table-box th.xl-header {
+      padding: 5px 4px !important;
+      font-size: 12px;
+    }
+    .xl-select {
+      font-size: 12px;
+      padding: 4px 2px;
+    }
   }
 
   .char-image-box {
@@ -414,7 +441,12 @@
   }
 
   @media (max-width: 520px) {
-    .kh-cat { width: 82px; font-size: 11px; padding: 4px 1px; }
+    .kh-cat {
+      width: 68px;
+      font-size: 10px;
+      padding: 4px 1px;
+      letter-spacing: -0.04em;
+    }
   }
 
   .kh-cell {
@@ -430,7 +462,12 @@
   }
 
   @media (max-width: 520px) {
-    .kh-cell { height: 32px; font-size: 11.5px; }
+    .kh-cell {
+      height: 32px;
+      font-size: 9.5px;
+      padding: 0 1px;
+      letter-spacing: -0.05em;
+    }
   }
 
   .kh-cell:hover {
@@ -451,7 +488,10 @@
   }
 
   @media (max-width: 520px) {
-    .kh-count-cell { width: 34px; font-size: 15px; }
+    .kh-count-cell {
+      width: 28px;
+      font-size: 14px;
+    }
   }
 
   .block-top td { border-top: 2px solid #000 !important; }
@@ -464,10 +504,10 @@
   }
 
   .rules-text-line {
-    height: 31px;
+    height: 23.25px;
     display: flex;
     align-items: center;
-    font-size: 13px;
+    font-size: 12.5px;
     color: #000;
     white-space: nowrap;
     overflow: hidden;
@@ -565,7 +605,7 @@
   table.skill-table {
     border-collapse: collapse;
     width: 100%;
-    min-width: 780px;
+    min-width: 820px;
   }
 
   table.skill-table th {
@@ -586,7 +626,8 @@
   }
 
   .skill-name-cell {
-    width: 195px;
+    width: 245px;
+    min-width: 245px;
     text-align: center;
     font-weight: bold;
   }
@@ -603,9 +644,9 @@
     width: 100%;
     border: none;
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: bold;
-    text-align: center;
+    text-align: left;
     background: transparent;
     cursor: pointer;
     padding: 4px 2px;
@@ -613,6 +654,19 @@
   .skill-select:focus {
     outline: 2px solid #2b6cb0;
     background: #f0f8ff;
+  }
+
+  @media (max-width: 640px) {
+    .skill-name-cell {
+      width: 235px;
+      min-width: 235px;
+      padding: 4px 4px !important;
+    }
+    .skill-select {
+      font-size: 11.5px;
+      letter-spacing: -0.03em;
+      padding: 4px 0;
+    }
   }
 
   .skill-footer-note {
@@ -1122,7 +1176,7 @@
         <table class="xl-table">
           <colgroup>
             <col style="width: 115px;">
-            <col style="width: 115px;">
+            <col style="width: 135px;">
             <col style="width: 95px;">
             <col style="width: 115px;">
           </colgroup>
@@ -1220,6 +1274,7 @@
         <div class="rules-text-rows">
           <div class="rules-text-line">・合計6個のノウハウを取得</div>
           <div class="rules-text-line">・どのノウハウ区分からでも最低1個は取得</div>
+          <div class="rules-text-line">・マネージャーはPLが5人のときのみ選択できる</div>
           <div class="rules-text-line indent">以下、ジョブごとに設定されているノウハウ取得の条件である。</div>
         </div>
         <table class="rules-table">
@@ -2099,17 +2154,20 @@ function fitKnowhowText() {
   const cells = Array.from(document.querySelectorAll("#knowhowTable .kh-cell"));
   if (cells.length === 0) return;
 
-  const baseSize = 13.5;
+  const isMobile = window.innerWidth <= 520;
+  const baseSize = isMobile ? 10 : 13.5;
+  const minSize = isMobile ? 8 : 10;
+
   cells.forEach(td => {
     td.style.fontSize = baseSize + "px";
   });
 
   const sampleTd = cells[0];
-  const maxWidth = sampleTd.clientWidth - 4;
+  const maxWidth = sampleTd.clientWidth - 2;
   if (maxWidth <= 0) return;
 
   let unifiedSize = baseSize;
-  while (unifiedSize > 10) {
+  while (unifiedSize > minSize) {
     const overflow = cells.some(td => td.scrollWidth > maxWidth);
     if (!overflow) break;
     unifiedSize -= 0.5;
@@ -2225,8 +2283,45 @@ function addSkillRow() {
   renderSkillTableRows();
 }
 
+// ジョブとPL数の相互制限（マネージャーはPL5人のみ選択可）をプルダウンに反映
+function syncJobAndPlayerCountOptions() {
+  const jobSelect = document.getElementById("charJob");
+  const countSelect = document.getElementById("playerCount");
+  const selectedJob = jobSelect.value;
+  const selectedCount = countSelect.value;
+
+  // PL数が3人または4人の場合、ジョブから「マネージャー」を除外
+  const managerOpt = Array.from(jobSelect.options).find(o => o.value === "マネージャー");
+  if (selectedCount === "3" || selectedCount === "4") {
+    if (managerOpt) managerOpt.remove();
+  } else if (!managerOpt) {
+    const newOpt = document.createElement("option");
+    newOpt.value = "マネージャー";
+    newOpt.textContent = "マネージャー";
+    jobSelect.appendChild(newOpt);
+  }
+
+  // ジョブが「マネージャー」の場合、PL数は「5人」のみ選択可能（空欄・5人以外を除外）
+  const validCounts = selectedJob === "マネージャー" ? ["5"] : ["", "3", "4", "5"];
+  const countLabels = { "": "", "3": "3人", "4": "4人", "5": "5人" };
+  countSelect.innerHTML = "";
+  validCounts.forEach(val => {
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = countLabels[val];
+    if (val === selectedCount) opt.selected = true;
+    countSelect.appendChild(opt);
+  });
+}
+
 function tryAutoFillVitalBudget() {
   const c = getActiveChar();
+  if (c.job === "マネージャー" && c.playerCount !== "5") {
+    c.playerCount = "5";
+    document.getElementById("playerCount").value = "5";
+  }
+  syncJobAndPlayerCountOptions();
+
   if (c.job && c.playerCount) {
     const pair = JOB_DEFAULTS[c.job]?.[c.playerCount];
     if (pair) {
@@ -2234,8 +2329,6 @@ function tryAutoFillVitalBudget() {
       c.budget = pair[1];
       document.getElementById("stVital").value = c.vital;
       document.getElementById("stBudget").value = c.budget;
-    } else if (c.job === "マネージャー" && c.playerCount !== "5") {
-      showToast("※マネージャーは5人プレイ専用ジョブです");
     }
   }
 }
@@ -2247,8 +2340,27 @@ function renderCharacterForm() {
   document.getElementById("charKana").value = c.kana || "";
   document.getElementById("charAge").value = c.age || "";
   document.getElementById("charGender").value = c.gender || "";
-  document.getElementById("charJob").value = c.job || "";
-  document.getElementById("playerCount").value = c.playerCount || "";
+
+  // 選択肢を全復元してから値をセットし、現在の組み合わせに合わせて絞り込む
+  const jobSelect = document.getElementById("charJob");
+  if (!Array.from(jobSelect.options).some(o => o.value === "マネージャー")) {
+    const mOpt = document.createElement("option");
+    mOpt.value = "マネージャー";
+    mOpt.textContent = "マネージャー";
+    jobSelect.appendChild(mOpt);
+  }
+  const countSelect = document.getElementById("playerCount");
+  countSelect.innerHTML = `
+    <option value=""></option>
+    <option value="3">3人</option>
+    <option value="4">4人</option>
+    <option value="5">5人</option>
+  `;
+
+  jobSelect.value = c.job || "";
+  countSelect.value = c.playerCount || "";
+  syncJobAndPlayerCountOptions();
+
   document.getElementById("stVital").value = c.vital !== "" ? c.vital : "";
   document.getElementById("stBudget").value = c.budget !== "" ? c.budget : "";
   document.getElementById("charHistory").value = c.history || "";
