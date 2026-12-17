@@ -270,8 +270,14 @@
   }
 
   .profile-table-box {
-    width: 460px;
+    width: 480px;
     max-width: 100%;
+  }
+
+  #charJob {
+    font-size: 12px;
+    padding: 4px 2px;
+    text-overflow: ellipsis;
   }
 
   @media (max-width: 640px) {
@@ -279,24 +285,29 @@
       width: 100%;
     }
     .profile-table-box colgroup col:nth-child(1) {
-      width: 82px !important;
+      width: 72px !important;
     }
     .profile-table-box colgroup col:nth-child(2) {
-      width: auto !important;
+      width: 44% !important;
     }
     .profile-table-box colgroup col:nth-child(3) {
-      width: 58px !important;
+      width: 54px !important;
     }
     .profile-table-box colgroup col:nth-child(4) {
-      width: 78px !important;
+      width: 68px !important;
     }
     .profile-table-box th.xl-header {
-      padding: 5px 4px !important;
-      font-size: 12px;
+      padding: 5px 3px !important;
+      font-size: 11.5px;
     }
     .xl-select {
-      font-size: 12px;
+      font-size: 11.5px;
       padding: 4px 2px;
+    }
+    #charJob {
+      font-size: 11px;
+      letter-spacing: -0.03em;
+      padding: 4px 1px;
     }
   }
 
@@ -386,7 +397,7 @@
   .rules-area {
     flex: 1 1 46%;
     min-width: 0;
-    padding-top: 21px; /* 上部の「↓クリックで色が変化」行と同じ高さ分だけ下げて1行目と水平揃え */
+    padding-top: 21px;
   }
 
   @media (max-width: 880px) {
@@ -646,7 +657,8 @@
     font-family: inherit;
     font-size: 12px;
     font-weight: bold;
-    text-align: left;
+    text-align: center;
+    text-align-last: center;
     background: transparent;
     cursor: pointer;
     padding: 4px 2px;
@@ -1414,9 +1426,9 @@
           </tr>
           <tr>
             <th class="xl-header">バイタル</th>
-            <td class="xl-gray"><input type="number" class="xl-input" id="stVital" min="0" max="20" value=""></td>
+            <td class="xl-gray"><input type="text" inputmode="numeric" class="xl-input" id="stVital" value=""></td>
             <th class="xl-header">予算</th>
-            <td class="xl-gray"><input type="number" class="xl-input" id="stBudget" min="0" max="20" value=""></td>
+            <td class="xl-gray"><input type="text" inputmode="numeric" class="xl-input" id="stBudget" value=""></td>
           </tr>
           <tr>
             <th class="xl-header">経歴</th>
@@ -1544,7 +1556,7 @@
     <div class="cm-step">
       <div class="cm-step-title">①ジョブを決定する</div>
       <div class="cm-body">
-        エンジニア／オペレーター／サポーター／サイエンティストの中から1つを選択。<br>
+        エンジニア／オペレーター／サポーター／サイエンティスト／マネージャーの中から1つを選択。<br>
         （※ジョブは他PLと重複しないほうが良い）<br>
         以下の表に従って、バイタルと予算を設定する。
 
@@ -1573,7 +1585,7 @@
                 <td>3</td>
                 <td>7</td>
                 <td>1</td>
-                <td>4</td>
+                <td>5</td>
                 <td>1</td>
               </tr>
               <tr>
@@ -1582,7 +1594,7 @@
                 <td>4</td>
                 <td>6</td>
                 <td>2</td>
-                <td>3</td>
+                <td>4</td>
                 <td>2</td>
               </tr>
               <tr>
@@ -1591,7 +1603,7 @@
                 <td>5</td>
                 <td>5</td>
                 <td>3</td>
-                <td>2</td>
+                <td>3</td>
                 <td>3</td>
               </tr>
               <tr>
@@ -1600,7 +1612,7 @@
                 <td>6</td>
                 <td>4</td>
                 <td>4</td>
-                <td>1</td>
+                <td>2</td>
                 <td>4</td>
               </tr>
               <tr>
@@ -1609,7 +1621,7 @@
                 <td>―</td>
                 <td>―</td>
                 <td>―</td>
-                <td>3</td>
+                <td>5</td>
                 <td>5</td>
               </tr>
             </tbody>
@@ -1895,7 +1907,7 @@
         現場の従業員たちの士気。<br>
         トラブルに対処できなくなるとだんだん下がってくる。<br>
         ［士気］が0になると現場従業員の心が折れてバッドエンドを迎える。<br>
-        初期値はPLが3人の際は「5」。PLが4人の際は「4」。PLが5人の際は「3」。
+        初期値はPLが3人の際は「5」。PLが4人・5人の際は「4」。
       </div>
     </div>
 
@@ -2299,11 +2311,11 @@ const KNOWHOW_ROWS = [
 ];
 
 const JOB_DEFAULTS = {
-  "エンジニア": { "3": [8, 3], "4": [7, 1], "5": [4, 1] },
-  "サポーター": { "3": [7, 4], "4": [6, 2], "5": [3, 2] },
-  "オペレーター": { "3": [6, 5], "4": [5, 3], "5": [2, 3] },
-  "サイエンティスト": { "3": [5, 6], "4": [4, 4], "5": [1, 4] },
-  "マネージャー": { "5": [3, 5] }
+  "エンジニア": { "3": [8, 3], "4": [7, 1], "5": [5, 1] },
+  "サポーター": { "3": [7, 4], "4": [6, 2], "5": [4, 2] },
+  "オペレーター": { "3": [6, 5], "4": [5, 3], "5": [3, 3] },
+  "サイエンティスト": { "3": [5, 6], "4": [4, 4], "5": [2, 4] },
+  "マネージャー": { "5": [5, 5] }
 };
 
 const JOB_SKILLS = [
@@ -2759,6 +2771,11 @@ function tryAutoFillVitalBudget() {
       document.getElementById("stVital").value = c.vital;
       document.getElementById("stBudget").value = c.budget;
     }
+  } else {
+    c.vital = "";
+    c.budget = "";
+    document.getElementById("stVital").value = "";
+    document.getElementById("stBudget").value = "";
   }
 }
 
