@@ -1179,16 +1179,19 @@
     width: 13%;
   }
 
+  /* キャラメイク：ノウハウ表（比率を維持したまま画面サイズに合わせて縮小） */
   .cm-kh-example-wrap {
-    overflow-x: auto;
     margin: 10px 0 14px;
+    width: 100%;
+    overflow: hidden;
   }
 
   table.cm-kh-table {
     border-collapse: collapse;
     background: #fff;
     table-layout: fixed;
-    width: auto;
+    width: 831px; /* 145 + 82*4 + 78 + 280 = 831px（元の比率を維持してJSで縮小） */
+    transform-origin: top left;
   }
 
   table.cm-kh-table th,
@@ -1196,7 +1199,7 @@
     border: 1px solid #000;
     text-align: center;
     vertical-align: middle;
-    font-size: 12.5px;
+    font-size: 13px;
   }
 
   table.cm-kh-table th {
@@ -1212,24 +1215,26 @@
     border: none !important;
   }
 
-  /* ノウハウ表の縦横比率を画像準拠に調整 */
+  /* ノウハウ表の縦横比率を画像準拠で固定 */
   table.cm-kh-table col.cm-col-cat { width: 145px; }
-  table.cm-kh-table col.cm-col-item { width: 76px; }
-  table.cm-kh-table col.cm-col-dice { width: 76px; }
-  table.cm-kh-table col.cm-col-note { width: auto; }
+  table.cm-kh-table col.cm-col-item { width: 82px; }
+  table.cm-kh-table col.cm-col-dice { width: 78px; }
+  table.cm-kh-table col.cm-col-note { width: 280px; }
 
   table.cm-kh-table td.cm-kh-cat {
     font-weight: bold;
     padding: 4px 6px;
     border-left: 2px solid #000;
     border-right: 1px solid #000;
+    font-size: 13.5px;
   }
 
   table.cm-kh-table td.cm-kh-item {
-    height: 29px;
-    padding: 2px 2px;
+    height: 30px;
+    padding: 2px 3px;
     white-space: nowrap;
     overflow: hidden;
+    font-size: 12.5px;
   }
 
   table.cm-kh-table td.cm-kh-item.hl {
@@ -1237,16 +1242,19 @@
     font-weight: bold;
   }
 
+  /* 文字数が多くて窮屈になりやすい項目のみ一回り小さく表示 */
+  table.cm-kh-table td.cm-kh-item.sm {
+    font-size: 10.5px;
+    letter-spacing: -0.04em;
+  }
+
   table.cm-kh-table td.cm-kh-dice {
-    font-size: 16px;
+    font-size: 17px;
     font-weight: bold;
     border-right: 2px solid #000;
   }
 
-  table.cm-kh-table tbody tr:last-child td.cm-kh-item {
-    border-bottom: 2px solid #000;
-  }
-
+  table.cm-kh-table tbody tr:last-child td.cm-kh-item,
   table.cm-kh-table tbody tr:last-child td.cm-kh-cat,
   table.cm-kh-table tbody tr:last-child td.cm-kh-dice {
     border-bottom: 2px solid #000;
@@ -1295,23 +1303,6 @@
     }
     table.cm-vital-table {
       min-width: 480px;
-    }
-    table.cm-kh-table col.cm-col-cat { width: 82px; }
-    table.cm-kh-table col.cm-col-item { width: 58px; }
-    table.cm-kh-table col.cm-col-dice { width: 48px; }
-    table.cm-kh-table td.cm-kh-cat {
-      font-size: 10.5px;
-    }
-    table.cm-kh-table td.cm-kh-item {
-      font-size: 10px;
-      height: 27px;
-    }
-    table.cm-kh-table td.cm-kh-dice {
-      font-size: 14px;
-    }
-    table.cm-kh-table td.cm-kh-note {
-      padding-left: 8px;
-      font-size: 11px;
     }
   }
 
@@ -1685,7 +1676,7 @@
                 <td class="cm-kh-note" rowspan="3">→テクニックでダイス判定するとき、<br> 4Dでロールする</td>
               </tr>
               <tr>
-                <td class="cm-kh-item hl">ムードメーカー</td>
+                <td class="cm-kh-item hl sm">ムードメーカー</td>
                 <td class="cm-kh-item">器用</td>
                 <td class="cm-kh-item">重機</td>
                 <td class="cm-kh-item">乗り物</td>
@@ -1701,7 +1692,7 @@
               <tr class="cm-block-top">
                 <td class="cm-kh-cat" rowspan="3">ブレイン</td>
                 <td class="cm-kh-item">クール</td>
-                <td class="cm-kh-item">ガジェット</td>
+                <td class="cm-kh-item sm">ガジェット</td>
                 <td class="cm-kh-item">詭弁</td>
                 <td class="cm-kh-item">医療</td>
                 <td class="cm-kh-dice" rowspan="3">1</td>
@@ -1724,7 +1715,7 @@
               <tr class="cm-block-top">
                 <td class="cm-kh-cat" rowspan="3">コミュニケート</td>
                 <td class="cm-kh-item">イケメン</td>
-                <td class="cm-kh-item">陽気な黒人</td>
+                <td class="cm-kh-item sm">陽気な黒人</td>
                 <td class="cm-kh-item">音楽</td>
                 <td class="cm-kh-item">おしゃれ</td>
                 <td class="cm-kh-dice" rowspan="3">1</td>
@@ -2645,7 +2636,31 @@ function fitKnowhowText() {
   }
 }
 
-window.addEventListener("resize", fitKnowhowText);
+// キャラメイクタブ：ノウハウ表を比率を維持したまま画面幅に合わせて縮小
+function fitCharMakeKnowhowTable() {
+  const wrap = document.querySelector(".cm-kh-example-wrap");
+  const table = document.querySelector(".cm-kh-table");
+  if (!wrap || !table) return;
+
+  // 表示されていないタブのときは幅0になるためスキップ
+  const containerWidth = wrap.clientWidth;
+  if (containerWidth <= 0) return;
+
+  const baseWidth = 831;
+  if (containerWidth < baseWidth) {
+    const scale = containerWidth / baseWidth;
+    table.style.transform = `scale(${scale})`;
+    wrap.style.height = Math.ceil(table.offsetHeight * scale) + "px";
+  } else {
+    table.style.transform = "none";
+    wrap.style.height = "auto";
+  }
+}
+
+window.addEventListener("resize", () => {
+  fitKnowhowText();
+  fitCharMakeKnowhowTable();
+});
 
 function toggleKnowhow(item) {
   const c = getActiveChar();
@@ -3037,6 +3052,8 @@ document.querySelectorAll(".sheet-tab").forEach(btn => {
     document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
     if (btn.dataset.tab === "sheet") {
       fitKnowhowText();
+    } else if (btn.dataset.tab === "charmake") {
+      fitCharMakeKnowhowTable();
     }
   });
 });
@@ -3053,6 +3070,7 @@ loadState();
 renderCharSelect();
 renderCharacterForm();
 renderAllSkillsRef();
+fitCharMakeKnowhowTable();
 </script>
 </body>
 </html>
