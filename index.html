@@ -288,10 +288,10 @@
       table-layout: fixed;
     }
     .profile-table-box colgroup col:nth-child(1) {
-      width: 18% !important;
+      width: 23% !important;
     }
     .profile-table-box colgroup col:nth-child(2) {
-      width: 32% !important;
+      width: 27% !important;
     }
     .profile-table-box colgroup col:nth-child(3) {
       width: 18% !important;
@@ -300,8 +300,11 @@
       width: 32% !important;
     }
     .profile-table-box th.xl-header {
-      padding: 5px 3px !important;
-      font-size: 11.5px;
+      padding: 5px 4px !important;
+      font-size: 11px;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.3;
     }
     .xl-select {
       font-size: 11.5px;
@@ -1159,12 +1162,21 @@
     white-space: nowrap;
   }
 
-  table.cm-table td.cm-job-col {
-    min-width: 130px;
+  /* バイタル＆予算表：全列を均等幅に揃える（画像準拠） */
+  table.cm-vital-table {
+    table-layout: fixed;
+    width: 100%;
+    max-width: 720px;
   }
 
-  table.cm-table td.cm-num-col {
-    min-width: 58px;
+  table.cm-table td.cm-job-col,
+  table.cm-table th.cm-job-col {
+    width: 22%;
+  }
+
+  table.cm-table td.cm-num-col,
+  table.cm-table th.cm-num-col {
+    width: 13%;
   }
 
   .cm-kh-example-wrap {
@@ -1175,6 +1187,7 @@
   table.cm-kh-table {
     border-collapse: collapse;
     background: #fff;
+    table-layout: fixed;
   }
 
   table.cm-kh-table th,
@@ -1198,8 +1211,9 @@
     border: none !important;
   }
 
+  /* ノウハウ表の縦横比率を画像準拠に調整 */
   table.cm-kh-table td.cm-kh-cat {
-    width: 112px;
+    width: 145px;
     font-weight: bold;
     padding: 4px 6px;
     border-left: 2px solid #000;
@@ -1219,7 +1233,7 @@
   }
 
   table.cm-kh-table td.cm-kh-dice {
-    width: 68px;
+    width: 80px;
     font-size: 16px;
     font-weight: bold;
     border-right: 2px solid #000;
@@ -1275,23 +1289,20 @@
       padding: 4px 5px;
       font-size: 11.5px;
     }
-    table.cm-table td.cm-job-col {
-      min-width: auto;
-    }
-    table.cm-table td.cm-num-col {
-      min-width: auto;
+    table.cm-vital-table {
+      min-width: 480px;
     }
     table.cm-kh-table td.cm-kh-cat {
-      width: 68px;
+      width: 82px;
       font-size: 10.5px;
     }
     table.cm-kh-table td.cm-kh-item {
-      width: 56px;
+      width: 58px;
       font-size: 10px;
       height: 27px;
     }
     table.cm-kh-table td.cm-kh-dice {
-      width: 42px;
+      width: 48px;
       font-size: 14px;
     }
     table.cm-kh-table td.cm-kh-note {
@@ -1564,7 +1575,7 @@
         以下の表に従って、バイタルと予算を設定する。
 
         <div style="overflow-x:auto;">
-          <table class="cm-table">
+          <table class="cm-table cm-vital-table">
             <thead>
               <tr>
                 <th rowspan="2" class="cm-job-col">ジョブ</th>
@@ -1583,49 +1594,49 @@
             </thead>
             <tbody>
               <tr>
-                <td>エンジニア</td>
-                <td>8</td>
-                <td>3</td>
-                <td>7</td>
-                <td>1</td>
-                <td>5</td>
-                <td>1</td>
+                <td class="cm-job-col">エンジニア</td>
+                <td class="cm-num-col">8</td>
+                <td class="cm-num-col">3</td>
+                <td class="cm-num-col">7</td>
+                <td class="cm-num-col">1</td>
+                <td class="cm-num-col">5</td>
+                <td class="cm-num-col">1</td>
               </tr>
               <tr>
-                <td>サポーター</td>
-                <td>7</td>
-                <td>4</td>
-                <td>6</td>
-                <td>2</td>
-                <td>4</td>
-                <td>2</td>
+                <td class="cm-job-col">サポーター</td>
+                <td class="cm-num-col">7</td>
+                <td class="cm-num-col">4</td>
+                <td class="cm-num-col">6</td>
+                <td class="cm-num-col">2</td>
+                <td class="cm-num-col">4</td>
+                <td class="cm-num-col">2</td>
               </tr>
               <tr>
-                <td>オペレーター</td>
-                <td>6</td>
-                <td>5</td>
-                <td>5</td>
-                <td>3</td>
-                <td>3</td>
-                <td>3</td>
+                <td class="cm-job-col">オペレーター</td>
+                <td class="cm-num-col">6</td>
+                <td class="cm-num-col">5</td>
+                <td class="cm-num-col">5</td>
+                <td class="cm-num-col">3</td>
+                <td class="cm-num-col">3</td>
+                <td class="cm-num-col">3</td>
               </tr>
               <tr>
-                <td>サイエンティスト</td>
-                <td>5</td>
-                <td>6</td>
-                <td>4</td>
-                <td>4</td>
-                <td>2</td>
-                <td>4</td>
+                <td class="cm-job-col">サイエンティスト</td>
+                <td class="cm-num-col">5</td>
+                <td class="cm-num-col">6</td>
+                <td class="cm-num-col">4</td>
+                <td class="cm-num-col">4</td>
+                <td class="cm-num-col">2</td>
+                <td class="cm-num-col">4</td>
               </tr>
               <tr>
-                <td>マネージャー</td>
-                <td>―</td>
-                <td>―</td>
-                <td>―</td>
-                <td>―</td>
-                <td>5</td>
-                <td>5</td>
+                <td class="cm-job-col">マネージャー</td>
+                <td class="cm-num-col">―</td>
+                <td class="cm-num-col">―</td>
+                <td class="cm-num-col">―</td>
+                <td class="cm-num-col">―</td>
+                <td class="cm-num-col">5</td>
+                <td class="cm-num-col">5</td>
               </tr>
             </tbody>
           </table>
