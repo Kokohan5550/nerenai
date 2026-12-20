@@ -1188,6 +1188,7 @@
     border-collapse: collapse;
     background: #fff;
     table-layout: fixed;
+    width: auto;
   }
 
   table.cm-kh-table th,
@@ -1212,8 +1213,12 @@
   }
 
   /* ノウハウ表の縦横比率を画像準拠に調整 */
+  table.cm-kh-table col.cm-col-cat { width: 145px; }
+  table.cm-kh-table col.cm-col-item { width: 76px; }
+  table.cm-kh-table col.cm-col-dice { width: 76px; }
+  table.cm-kh-table col.cm-col-note { width: auto; }
+
   table.cm-kh-table td.cm-kh-cat {
-    width: 145px;
     font-weight: bold;
     padding: 4px 6px;
     border-left: 2px solid #000;
@@ -1221,10 +1226,10 @@
   }
 
   table.cm-kh-table td.cm-kh-item {
-    width: 82px;
     height: 29px;
-    padding: 2px 3px;
+    padding: 2px 2px;
     white-space: nowrap;
+    overflow: hidden;
   }
 
   table.cm-kh-table td.cm-kh-item.hl {
@@ -1233,7 +1238,6 @@
   }
 
   table.cm-kh-table td.cm-kh-dice {
-    width: 80px;
     font-size: 16px;
     font-weight: bold;
     border-right: 2px solid #000;
@@ -1292,17 +1296,17 @@
     table.cm-vital-table {
       min-width: 480px;
     }
+    table.cm-kh-table col.cm-col-cat { width: 82px; }
+    table.cm-kh-table col.cm-col-item { width: 58px; }
+    table.cm-kh-table col.cm-col-dice { width: 48px; }
     table.cm-kh-table td.cm-kh-cat {
-      width: 82px;
       font-size: 10.5px;
     }
     table.cm-kh-table td.cm-kh-item {
-      width: 58px;
       font-size: 10px;
       height: 27px;
     }
     table.cm-kh-table td.cm-kh-dice {
-      width: 48px;
       font-size: 14px;
     }
     table.cm-kh-table td.cm-kh-note {
@@ -1652,6 +1656,15 @@
 
         <div class="cm-kh-example-wrap">
           <table class="cm-kh-table">
+            <colgroup>
+              <col class="cm-col-cat">
+              <col class="cm-col-item">
+              <col class="cm-col-item">
+              <col class="cm-col-item">
+              <col class="cm-col-item">
+              <col class="cm-col-dice">
+              <col class="cm-col-note">
+            </colgroup>
             <thead>
               <tr>
                 <th style="border-left:2px solid #000; border-top:2px solid #000;">ノウハウ区分</th>
