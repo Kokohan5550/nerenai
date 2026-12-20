@@ -1179,11 +1179,14 @@
     width: 13%;
   }
 
-  /* キャラメイク：ノウハウ表（比率を維持したまま画面サイズに合わせて縮小） */
+  /* キャラメイク：ノウハウ表（比率を維持したまま縮小しつつ、縮小しすぎないよう横スクロール対応） */
   .cm-kh-example-wrap {
     margin: 10px 0 14px;
     width: 100%;
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 18px;
   }
 
   table.cm-kh-table {
@@ -2636,7 +2639,7 @@ function fitKnowhowText() {
   }
 }
 
-// キャラメイクタブ：ノウハウ表を比率を維持したまま画面幅に合わせて縮小
+// キャラメイクタブ：ノウハウ表を比率を維持したまま画面幅に合わせて縮小（下限以下はスクロール対応）
 function fitCharMakeKnowhowTable() {
   const wrap = document.querySelector(".cm-kh-example-wrap");
   const table = document.querySelector(".cm-kh-table");
@@ -2647,10 +2650,12 @@ function fitCharMakeKnowhowTable() {
   if (containerWidth <= 0) return;
 
   const baseWidth = 831;
+  const minScale = 0.78; // これ以上は縮小せず、横スクロールさせる下限倍率
+
   if (containerWidth < baseWidth) {
-    const scale = containerWidth / baseWidth;
+    const scale = Math.max(containerWidth / baseWidth, minScale);
     table.style.transform = `scale(${scale})`;
-    wrap.style.height = Math.ceil(table.offsetHeight * scale) + "px";
+    wrap.style.height = Math.ceil(table.offsetHeight * scale) + 24 + "px";
   } else {
     table.style.transform = "none";
     wrap.style.height = "auto";
